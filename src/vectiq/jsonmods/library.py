@@ -91,6 +91,7 @@ class Library:
         for p in (self.file(mid), self.dir / f"{mid}.source.json"):
             p.unlink(missing_ok=True)
         shutil.rmtree(self.dir / ".code" / mid, ignore_errors=True)
+        (self.dir / ".wasm" / f"{mid}.wasm").unlink(missing_ok=True)
 
     def code_dir(self, module: dict) -> Path:
         """The module's Python files on disk, written once per version of the file."""

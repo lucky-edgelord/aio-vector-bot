@@ -29,6 +29,7 @@ Owners can use `!module market [word]` to list modules, `!module get <id>` to ad
 - Every module is checked before it's added; anything it can't use is left out, with a note.
 - Modules without code can only say things, react and post on a timer.
 - Modules with code need **Allow modules with code**, are added switched off, and show their files first.
+- A module can come in two builds: Python code for this bot, and a WebAssembly plugin for the [Rust version of Vectiq](https://github.com/lucky-edgelord/vectiq-rs), which runs it in a sandbox with only the permissions it lists. This bot runs the Python and keeps the plugin file beside it, so moving to the Rust version later needs no reinstall. Modules that only come as a plugin show **not for this bot**.
 
 ## Using another marketplace
 
