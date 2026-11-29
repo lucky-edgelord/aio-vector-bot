@@ -3,6 +3,7 @@ remove, export, and browse a marketplace."""
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 from typing import Any
@@ -56,13 +57,16 @@ class JsonModules:
         blocked = ""
         if current is not None and not is_json(current):
             blocked = f"There is already a module called {m['id']} ({current.source}). Change the id to install this one."
+        elif fmt.runs(m) == ["wasm"]:
+            blocked = ("This module is a WebAssembly plugin, which runs on the Rust version of Vectiq. "
+                       "This bot runs modules with Python code.")
         elif fmt.kind(m) == "code" and not self.allow_code:
             blocked = ("This module runs Python on the bot's computer. To install it, an owner has to turn on "
                        "Settings → Marketplace → Allow modules with code.")
         installed = self.library.read(m["id"])
         rivals = [x.label for x in modules.REGISTRY if m.get("provides") and x.slot == m["provides"] and x.name != m["id"]]
         return {"blocked": blocked, "installed_release": installed["release"] if installed else "",
-                "replaces": rivals}
+                "replaces": rivals, "runtime": "python"}
 
     def installed(self) -> list[dict]:
         lib = self.library
@@ -79,6 +83,7 @@ class JsonModules:
                 "problem": "" if data else lib.problem(mid),
                 "skipped": STATE.get(mid, {}).get("skipped", []),
                 "commands": [c["name"] for c in data.get("commands", [])] if data else [],
+                "runs": fmt.runs(data) if data else [],
                 "settings": bool(data and data.get("settings")),
                 "icon": data.get("icon", "") if data else "", "media": self.media_for(src.get("source", ""))})
         return out
@@ -98,7 +103,8 @@ class JsonModules:
     async def browse(self, *, fresh: bool = False) -> dict:
         mine = {x["id"]: x for x in self.installed()}
         out: dict[str, Any] = {"repo": self.cfg.get("marketplace.repo"), "branch": self.cfg.get("marketplace.branch"),
-                               "allow_code": self.allow_code, "modules": [], "groups": [], "error": "", "media": ""}
+                               "allow_code": self.allow_code, "runtime": "python", "modules": [], "groups": [], "error": "",
+                               "media": ""}
         try:
             cat = await self.marketplace().catalog(fresh=fresh)
         except MarketError as exc:
@@ -108,9 +114,13 @@ class JsonModules:
         for e in cat["modules"]:
             have = mine.get(e["id"])
             other = modules.get(e["id"])
+            # a catalog says which builds a module has; one from before WebAssembly builds has Python only
+            runs = e.get("runs") if isinstance(e.get("runs"), list) else (["python"] if e.get("kind") == "code" else [])
+            runs_here = e.get("kind") != "code" or "python" in runs
             out["modules"].append({**e, "installed_release": have["release"] if have else "",
                                    "update": bool(have and have["sha256"] != e["sha256"]),
-                                   "blocked": (e.get("kind") == "code" and not self.allow_code)
+                                   "runs_here": runs_here,
+                                   "blocked": not runs_here or (e.get("kind") == "code" and not self.allow_code)
                                    or bool(other is not None and not is_json(other))})
         out["groups"] = sorted({str(e.get("group", "Other")) for e in out["modules"]})
         return out
@@ -124,6 +134,8 @@ class JsonModules:
             raise LibraryError(fit["blocked"])
         mid = m["id"]
         was_on = bool(is_json(modules.get(mid)) and self.cfg.enabled(mid))
+        if isinstance(m.get("wasm"), dict):
+            m = await self._keep_plugin(m)
         path = self.library.save(m, source=source, sha256=sha256)
         entry = entry_for(m, path)
         modules.register(entry)
@@ -152,6 +164,33 @@ class JsonModules:
             note += f" Skipped: {'; '.join(skipped)}."
         log.info("%s %s (%s) by %s", verb.lower(), mid, source, by)
         return {"id": mid, "name": m["name"], "release": m["release"], "message": note}
+
+    async def _keep_plugin(self, m: dict) -> dict:
+        """A module's WebAssembly build, kept next to it (``.wasm/<id>.wasm``) though this bot doesn't run it: a bot
+        that moves to the Rust version finds it there. Checked against the module's checksum; a plugin that can't be
+        fetched is left out and noted in the log, since this bot doesn't need it."""
+        import base64
+
+        w = dict(m["wasm"])
+        try:
+            if w.get("data"):
+                blob = base64.b64decode(w["data"])
+            elif w.get("file") and self._market is not None:
+                blob = await asyncio.to_thread(self._market._get, self._market.url(w["file"]), fmt.MAX_WASM_BYTES)
+            else:
+                return m
+        except Exception as exc:  # noqa: BLE001 - optional for this bot
+            log.info("%s: its WebAssembly build wasn't kept: %s", m["id"], exc)
+            return m
+        if fmt.digest(blob) != w.get("sha256"):
+            log.info("%s: its WebAssembly build doesn't match its checksum; not kept", m["id"])
+            return m
+        target = self.library.dir / ".wasm" / f"{m['id']}.wasm"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(blob)
+        w.pop("data", None)
+        w["file"] = f"{m['id']}.wasm"
+        return {**m, "wasm": w}
 
     async def install_text(self, text: str | bytes, *, source: str, on: bool | None = None, by: str) -> dict:
         result = fmt.validate(text, reserved=reserved())

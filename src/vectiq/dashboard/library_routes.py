@@ -33,7 +33,7 @@ def mount(app: FastAPI, *, bot, owner: Callable, body: Callable, audit: Callable
 
     @app.get("/api/library")
     async def library(npub: str = Depends(owner)):
-        return {"installed": jm.installed(), "exportable": jm.exportable(), "allow_code": jm.allow_code,
+        return {"installed": jm.installed(), "exportable": jm.exportable(), "allow_code": jm.allow_code, "runtime": "python",
                 "repo": bot.config.get("marketplace.repo"), "branch": bot.config.get("marketplace.branch"),
                 "template": fmt.dumps(fmt.template()), "prompt": fmt.PROMPT}
 

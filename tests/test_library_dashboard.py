@@ -124,3 +124,73 @@ async def test_an_unreachable_marketplace_is_explained(dash, monkeypatch):
     monkeypatch.setattr(Marketplace, "__init__", lambda self, repo, branch="main", **_: real(self, repo, branch, get=offline))
     d = (await client.get("/api/library/browse")).json()
     assert d["modules"] == [] and "couldn't reach GitHub" in d["error"]
+
+
+def _plugin(**extra) -> tuple[dict, bytes]:
+    """A module with a WebAssembly build (any bytes do here: this bot never runs it)."""
+    import base64
+    import hashlib
+
+    blob = b"\0asm\x01\0\0\0 not really a plugin"
+    return {"format": "vectiq-module", "id": "kitchen", "name": "Kitchen", "summary": "Soup",
+            "wasm": {"data": base64.b64encode(blob).decode(), "sha256": hashlib.sha256(blob).hexdigest(),
+                     "commands": [{"name": "khello"}],
+                     "permissions": {"storage": True, "http": ["jokes.example.com"]}}, **extra}, blob
+
+
+async def test_a_plugin_only_module_is_for_the_rust_bot(dash):
+    client, bot, cfg = dash
+    m, _ = _plugin()
+    c = (await client.post("/api/library/check", json={"text": json.dumps(m)}, headers=H)).json()
+    assert c["ok"] and c["runtime"] == "python" and c["module"]["runs"] == ["wasm"]
+    assert "runs on the Rust version of Vectiq" in c["blocked"]
+    assert c["module"]["permissions"] == ["Post, reply and react in the chats it's used in", "Keep its own data (up to 10 MB)",
+                                          "Reach the internet: jokes.example.com"]
+    assert c["module"]["plugin_commands"] == ["khello"]
+    r = await client.post("/api/library/install", json={"text": json.dumps(m)}, headers=H)
+    assert r.status_code == 400 and "Rust version" in r.json()["detail"]
+
+
+async def test_a_module_with_both_builds_runs_its_python_and_keeps_its_plugin(dash):
+    client, bot, cfg = dash
+    from tests.test_json_modules import CODE
+
+    m, blob = _plugin(code=CODE["code"])
+    r = await client.put("/api/settings", json={"changes": {"marketplace.allow_code": True}}, headers=H)
+    assert r.status_code == 200
+    c = (await client.post("/api/library/check", json={"text": json.dumps(m)}, headers=H)).json()
+    assert c["ok"] and not c["blocked"] and c["module"]["runs"] == ["python", "wasm"]
+    r = await client.post("/api/library/install", json={"text": json.dumps(m), "on": True}, headers=H)
+    assert r.status_code == 200, r.text
+    assert bot.get_command("ping2") is not None                 # its Python runs here
+    from pathlib import Path
+
+    lib_dir = Path(cfg.data_dir) / "json-modules"
+    assert (lib_dir / ".wasm" / "kitchen.wasm").read_bytes() == blob   # kept for the Rust bot
+    stored = json.loads((lib_dir / "kitchen.module.json").read_text())
+    assert stored["wasm"]["file"] == "kitchen.wasm" and "data" not in stored["wasm"]
+    lib = (await client.get("/api/library")).json()
+    assert lib["runtime"] == "python" and lib["installed"][0]["runs"] == ["python", "wasm"]
+    r = await client.delete("/api/library/kitchen", headers=H)
+    assert r.status_code == 200 and not (lib_dir / ".wasm" / "kitchen.wasm").exists()
+
+
+async def test_browse_marks_what_this_bot_cant_run(dash, monkeypatch):
+    client, bot, cfg = dash
+    cat = {"format": "vectiq-catalog", "version": 1, "modules": [
+        {"id": "plug", "file": "plug.module.json", "sha256": "a" * 64, "name": "Plug", "group": "Fun", "kind": "code",
+         "runs": ["wasm"], "release": "1.0.0"},
+        {"id": "both", "file": "both.module.json", "sha256": "b" * 64, "name": "Both", "group": "Fun", "kind": "code",
+         "runs": ["python", "wasm"], "release": "1.0.0"},
+        {"id": "old", "file": "old.module.json", "sha256": "c" * 64, "name": "Old", "group": "Fun", "kind": "code",
+         "release": "1.0.0"}]}
+
+    real = Marketplace.__init__
+    monkeypatch.setattr(Marketplace, "__init__", lambda self, repo, branch="main", **_:
+                        real(self, repo, branch, get=lambda u, n: json.dumps(cat).encode()))
+    d = (await client.get("/api/library/browse")).json()
+    by = {e["id"]: e for e in d["modules"]}
+    assert d["runtime"] == "python"
+    assert (by["plug"]["runs_here"], by["plug"]["blocked"]) == (False, True)
+    assert (by["both"]["runs_here"], by["both"]["blocked"]) == (True, True)       # code is off
+    assert by["old"]["runs_here"] is True                                         # an older catalog: Python

@@ -136,6 +136,10 @@ Code runs on the bot's computer with the bot's access, so:
 
 A module can have code *and* commands, autoresponders and timers; both run.
 
+### A WebAssembly build
+
+A module can also carry a `"wasm"` section: a WebAssembly plugin, which is what the [Rust version of Vectiq](https://github.com/lucky-edgelord/vectiq-rs) runs instead of Python. It declares its commands, events, timers, dashboard page and permissions (storage, members, DMs, roles, moderation, web hosts, `.env` names), and the Rust bot runs it in a sandbox with only those. This bot checks the section and keeps the plugin file, but runs the module's Python code. A module with only a plugin can't be added here. How to write one: [writing plugins](https://github.com/lucky-edgelord/vectiq-rs/blob/main/docs/writing-plugins.md).
+
 ## Adding, exporting and removing
 
 | | Dashboard | Chat (owners) | Terminal |
