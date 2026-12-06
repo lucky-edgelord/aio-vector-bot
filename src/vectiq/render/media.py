@@ -1,4 +1,4 @@
-"""Music cards: "Now playing" with cover art and a progress bar, and the queue. Same look as the rank cards."""
+"""Media cards: "Now playing" with cover art and a progress bar, and the queue. Same look as the rank cards."""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ class PlayerState:
     up_next: int = 0
     queue_seconds: int = 0
     next_title: str = ""
+    visualizer: str = ""                # the visualizer preset showing, if it's on
     extra: list[str] = field(default_factory=list)
 
 
@@ -154,6 +155,8 @@ def now_playing_card(t: CardTrack, st: PlayerState, *, community: str = "") -> b
         cx = _chip(d, cx, cy, f"Loop {st.loop}", on=True)
     if st.filter:
         cx = _chip(d, cx, cy, st.filter, on=True)
+    if st.visualizer:
+        cx = _chip(d, cx, cy, fit(d, st.visualizer, "semi", 14, 180), on=True)
     if st.up_next:
         cx = _chip(d, cx, cy, f"{st.up_next} up next")
     if t.requester and cx < right - 120:

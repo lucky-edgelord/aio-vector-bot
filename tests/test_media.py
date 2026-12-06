@@ -1,4 +1,4 @@
-"""Music: the queue rules, time parsing, the ffmpeg command and the streaming source."""
+"""Media: the queue rules, time parsing, the ffmpeg command and the streaming source."""
 
 import random
 import shutil
@@ -6,8 +6,8 @@ import subprocess
 
 import pytest
 
-from vectiq.music.queue import Queue, Track, clock, parse_time
-from vectiq.music.sources import FILTERS, FFmpegStream, ffmpeg_args, scale
+from vectiq.media.queue import Queue, Track, clock, parse_time
+from vectiq.media.sources import FILTERS, FFmpegStream, ffmpeg_args, scale
 
 
 def tracks(n):
@@ -105,7 +105,7 @@ from types import SimpleNamespace  # noqa: E402
 
 from PIL import Image  # noqa: E402
 
-from vectiq.render.music import CardTrack, PlayerState, now_playing_card, queue_card  # noqa: E402
+from vectiq.render.media import CardTrack, PlayerState, now_playing_card, queue_card  # noqa: E402
 
 
 def cover_bytes():
@@ -144,18 +144,18 @@ class FakeVC:
 
 
 async def test_reaction_buttons(monkeypatch):
-    from vectiq.cogs import music as M
+    from vectiq.cogs import media as M
 
     said = []
     voice = SimpleNamespace(id="vc", name="Music", voice_states={"bot": 1, "dj": 1, "fan": 1, "fan2": 1})
     guild = SimpleNamespace(id="g", name="G", voice_channels=[voice])
-    cog = M.Music.__new__(M.Music)
+    cog = M.Media.__new__(M.Media)
     cog.bot = SimpleNamespace(user=SimpleNamespace(id="bot"),
                               config=SimpleNamespace(get=lambda k, d=None: {"dj_role": "DJ", "vote_skip_ratio": 0.5}
-                                                     if k == "music" else d))
+                                                     if k == "media" else d))
     p = SimpleNamespace(vc=FakeVC(voice), np_message=SimpleNamespace(id="m1"), guild=guild, votes=set(),
                         current=SimpleNamespace(requester="someone", title="Song"), queue=M.Player.__new__(M.Player))
-    from vectiq.music.queue import Queue
+    from vectiq.media.queue import Queue
 
     p.queue = Queue()
 
@@ -190,8 +190,8 @@ async def test_reaction_buttons(monkeypatch):
     assert said == []
 
 
-async def test_play_is_music_and_game_is_games(make_bot, tmp_path):
-    """`play` belongs to music, `game` to mini games, and both can be on together."""
+async def test_play_is_media_and_game_is_games(make_bot, tmp_path):
+    """`play` belongs to media, `game` to mini games, and both can be on together."""
     from vectiq import modules
     from vectiq.config import Config
 
@@ -200,5 +200,79 @@ async def test_play_is_music_and_game_is_games(make_bot, tmp_path):
         cfg.data["modules"][m.name] = m.name != "sentire"
     bot = make_bot(cfg)
     await bot.sync_modules()
-    assert bot.get_command("play").cog.qualified_name == "Music" and bot.get_command("p").cog.qualified_name == "Music"
+    assert bot.get_command("play").cog.qualified_name == "Media" and bot.get_command("p").cog.qualified_name == "Media"
     assert bot.get_command("game").cog.qualified_name == "Games"
+
+
+class FakeVisualizer:
+    NAMES = ["Neon Bloom", "Ember", "Sunrise"]
+
+    def __init__(self, vc, preset):
+        self.vc = vc
+        self.preset = preset if preset in self.NAMES else self.NAMES[0]
+        self.stopped = False
+
+    def set_preset(self, name):
+        self.preset = name
+        return name
+
+    def next_preset(self):
+        self.preset = self.NAMES[(self.NAMES.index(self.preset) + 1) % len(self.NAMES)]
+        return self.preset
+
+    def previous_preset(self):
+        self.preset = self.NAMES[(self.NAMES.index(self.preset) - 1) % len(self.NAMES)]
+        return self.preset
+
+    def stop(self):
+        self.stopped = True
+
+
+class VisualVC:
+    def __init__(self):
+        self.visualizer = None
+        self.started = 0
+
+    def is_paused(self):
+        return False
+
+    async def start_visualizer(self, *, preset=None, **_):
+        if preset is not None and preset not in FakeVisualizer.NAMES:
+            raise ValueError("no such preset")
+        self.started += 1
+        self.visualizer = FakeVisualizer(self, preset)
+        return self.visualizer
+
+
+async def test_visualizer_is_optional_and_controllable(monkeypatch):
+    import vector
+
+    from vectiq.media import player as P
+
+    monkeypatch.setattr(vector, "visualizer_presets", lambda: list(FakeVisualizer.NAMES), raising=False)
+    cfg = {"visualizer_preset": "Nope"}
+    p = P.Player(SimpleNamespace(cfg=cfg), SimpleNamespace(name="G"), VisualVC(), None)
+    assert p.visual is False and p.visualizer is None and p.state().visualizer == ""   # off by default
+    assert await p.show_visualizer() is None                       # a bad preset falls back to the first look
+    assert p.visualizer is not None and p.preset == "Neon Bloom" and p.state().visualizer == "Neon Bloom"
+    assert p.change_preset("next") == "Ember" and p.change_preset("previous") == "Neon Bloom"
+    assert p.change_preset("3") == "Sunrise" and p.change_preset("ember") == "Ember"
+    with pytest.raises(KeyError):
+        p.change_preset("disco")
+    v = p.visualizer
+    p.hide_visualizer()
+    assert v.stopped and p.visualizer is None and p.visual is False
+    assert p.change_preset("next") == "Sunrise"                    # remembered while off
+    await p.show_visualizer()
+    assert p.visualizer.preset == "Sunrise" and p.vc.started == 2
+
+    old = P.Player(SimpleNamespace(cfg={"visualizer": True}), SimpleNamespace(name="G"), SimpleNamespace(), None)
+    assert old.visual and not old.can_visualize() and "SDK" in await old.show_visualizer()
+
+
+def test_visualizer_settings_and_buttons():
+    from vectiq.config import DEFAULTS
+    from vectiq.media.player import CONTROLS, VISUALIZER_CONTROLS
+
+    assert DEFAULTS["media"]["visualizer"] is False
+    assert {CONTROLS[e] for e in VISUALIZER_CONTROLS} == {"visualizer", "preset"}

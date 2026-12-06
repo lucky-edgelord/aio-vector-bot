@@ -5,7 +5,7 @@ order: 6
 summary: Every feature is a module. Switch any of them on or off while the bot runs; only the ones that are on are loaded.
 ---
 
-Vectiq is built from modules: moderation, Sentire, music, the dashboard and so on. Only modules that are switched on are loaded, so a bot that only does moderation never imports the music or dashboard code, and starts faster and uses less memory.
+Vectiq is built from modules: moderation, Sentire, media, the dashboard and so on. Only modules that are switched on are loaded, so a bot that only does moderation never imports the media or dashboard code, and starts faster and uses less memory.
 
 ![Switching modules on and off under Settings → Modules](images/dashboard-settings-modules.png)
 
@@ -13,7 +13,7 @@ Switching a module on or off takes effect **straight away**. There's no restart.
 
 | Where | How |
 |---|---|
-| Chat | `!modules` lists every module. Owners use `!module on music` and `!module off games`. |
+| Chat | `!modules` lists every module. Owners use `!module on media` and `!module off games`. |
 | Setup wizard | The **Features** screen, on the dashboard or with `vectiq --setup`. |
 | Dashboard | **Settings → Modules**. |
 | config.yaml | The `modules:` section, then `!vectiq reload`. |
@@ -22,7 +22,7 @@ A switch made in chat or on the dashboard is kept in the database and survives r
 
 ## Adding and swapping modules
 
-Modules don't have to come with Vectiq. Drop a plugin into the `modules/` folder or install one with pip, and it appears alongside the built-in ones. A plugin can add a new feature or **replace** a built-in one: an AI automod instead of Sentire, a different verification, another music player. Only one module does each job, so switching on the replacement switches the built-in off, without a restart.
+Modules don't have to come with Vectiq. Drop a plugin into the `modules/` folder or install one with pip, and it appears alongside the built-in ones. A plugin can add a new feature or **replace** a built-in one: an AI automod instead of Sentire, a different verification, another media player. Only one module does each job, so switching on the replacement switches the built-in off, without a restart.
 
 | Command | Does |
 |---|---|
@@ -46,13 +46,13 @@ Some modules use packages that most people don't need, so they aren't installed 
 
 | Module | Install |
 |---|---|
-| Music | `pip install "vectiq[music]"` and ffmpeg |
+| Media | `pip install "vectiq[media]"` and ffmpeg |
 | Web dashboard | `pip install "vectiq[dashboard]"` |
 | Image guard with NudeNet | `pip install "vectiq[nudenet]"` |
 | Image guard with nsfw-detector | `pip install "vectiq[nsfw-detector]"` |
 | Everything | `pip install "vectiq[all]"` |
 
-With the installers, run the pip command in the bot's folder as `.venv/bin/pip install -e ".[music]"`. With Docker, set `EXTRAS` when building (see [Docker](docker.md)).
+With the installers, run the pip command in the bot's folder as `.venv/bin/pip install -e ".[media]"`. With Docker, set `EXTRAS` when building (see [Docker](docker.md)).
 
 ## Settings
 

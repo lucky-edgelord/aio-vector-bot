@@ -66,7 +66,7 @@ Make a restore point before big changes: `vectiq --backup "before X"`, list with
 
 ### Modules
 
-Every feature is a module that switches on and off live (`!module on music`, the dashboard, or `modules.<name>` in `config.yaml`).
+Every feature is a module that switches on and off live (`!module on media`, the dashboard, or `modules.<name>` in `config.yaml`).
 
 - **From the marketplace** ([lucky-edgelord/aio-marketplace](https://github.com/lucky-edgelord/aio-marketplace)): dashboard **Marketplace → Browse**, or `!module get <id>` in chat, or the MCP tool `add_module_from_marketplace`.
 - **Write one** as a single JSON file: read the format with the MCP tool `module_format_guide` (or [docs/json-modules.md](docs/json-modules.md)), check it with `vectiq --check-module FILE` or `check_module_json`, then add it with `vectiq --import-module FILE` or `add_module_json`. Modules without `code` can only reply, react and post on timers, so they are safe to add.

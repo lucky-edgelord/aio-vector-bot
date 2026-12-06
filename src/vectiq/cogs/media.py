@@ -1,4 +1,5 @@
-"""Music in voice channels, with the commands people know from the big Discord music bots."""
+"""Media in voice channels: music and video, with the commands people know from the big Discord music bots,
+and an optional MilkDrop-style visualizer."""
 
 from __future__ import annotations
 
@@ -11,13 +12,13 @@ import time
 import vector
 from vector.ext import commands, tasks
 
-from ..music.player import CONTROLS, Player
-from ..music.queue import LOOP_MODES, clock, parse_time
-from ..music.sources import FILTERS, MusicUnavailable, search
-from ..render.music import queue_card
+from ..media.player import CONTROLS, Player, presets
+from ..media.queue import LOOP_MODES, clock, parse_time
+from ..media.sources import FILTERS, MediaUnavailable, search
+from ..render.media import queue_card
 from ..utils.embeds import embed, fail, name_of, ok
 
-log = logging.getLogger("vectiq.music")
+log = logging.getLogger("vectiq.media")
 
 
 def voice_channel_of(guild, member):
@@ -39,8 +40,8 @@ def listeners(vc, bot_id: str) -> list[str]:
         return []
 
 
-class Music(commands.Cog, name="Music"):
-    """Play music in voice channels: search or links, a queue, loops, filters and vote-skips."""
+class Media(commands.Cog, name="Media"):
+    """Play music and video in voice channels: search or links, a queue, loops, filters, vote-skips and a visualizer."""
 
     def __init__(self, bot):
         self.bot = bot
@@ -55,12 +56,12 @@ class Music(commands.Cog, name="Music"):
 
     async def cog_check(self, ctx):
         if ctx.guild is None:
-            raise commands.CheckFailure("Music only works inside a community.")
+            raise commands.CheckFailure("Media only works inside a community.")
         return True
 
     @property
     def cfg(self) -> dict:
-        return self.bot.config.get("music", {})
+        return self.bot.config.get("media", {})
 
     # -- helpers ---------------------------------------------------------------------------
 
@@ -129,7 +130,7 @@ class Music(commands.Cog, name="Music"):
                 max_playlist=int(cfg.get("max_playlist", 100)), site=str(cfg.get("search", "ytsearch")),
                 requester=str(ctx.author.id), requester_name=name_of(ctx.author),
                 cookies=str(cfg.get("cookies_file", "") or ""))
-        except MusicUnavailable as exc:
+        except MediaUnavailable as exc:
             await ctx.send(fail(str(exc)))
             return None
         except Exception as exc:  # noqa: BLE001
@@ -340,7 +341,7 @@ class Music(commands.Cog, name="Music"):
                                    file=vector.File(io.BytesIO(png), filename="queue.png"))
                 return
             except Exception:  # noqa: BLE001 - fall back to text
-                log.exception("music: couldn't draw the queue card")
+                log.exception("media: couldn't draw the queue card")
         lines = [f"`{i}.` **{t.title}** `{t.length()}` · {t.requester_name}" for i, t in rows]
         head = f"**Now:** {p.current.title} `{clock(p.position)}/{p.current.length()}`\n\n" if p.current else ""
         foot = (f"\n\n{len(p.queue)} songs · {clock(p.queue.total_seconds())} · loop {p.queue.loop}"
@@ -468,6 +469,41 @@ class Music(commands.Cog, name="Music"):
             p.stay = not p.stay
             await ctx.send(f"🌙 24/7 mode is **{'on' if p.stay else 'off'}**.")
 
+    @commands.command(aliases=["viz", "visualiser"])
+    async def visualizer(self, ctx, *, what: str = ""):
+        """A MilkDrop-style light show as video while music plays: `visualizer on`, `off`, `next`, `previous`,
+        `list`, or a look's name or number. No argument says what's showing."""
+        what = what.strip()
+        if what.lower() in ("list", "presets", "looks"):
+            names = presets()
+            if not names:
+                return await ctx.send(fail("This bot's Vector SDK has no visualizer yet."))
+            return await ctx.send("🎨 Looks:\n" + "\n".join(f"`{i}.` {n}" for i, n in enumerate(names, 1)))
+        p = await self.need_player(ctx, dj=bool(what))
+        if p is None:
+            return
+        if not what:
+            if p.visualizer is None:
+                return await ctx.send("🌈 The visualizer is off. Turn it on with `visualizer on`.")
+            return await ctx.send(f"🌈 The visualizer is on: **{p.preset}**.")
+        if not p.can_visualize():
+            return await ctx.send(fail("This bot's Vector SDK has no visualizer yet."))
+        word = what.lower()
+        if word in ("on", "start", "show"):
+            err = await p.show_visualizer()
+            if err:
+                return await ctx.send(fail(f"I couldn't start the visualizer: {err}"))
+            return await ctx.send(f"🌈 Visualizer on: **{p.preset}**. Turn on video in the call to watch.")
+        if word in ("off", "stop", "hide"):
+            p.hide_visualizer()
+            return await ctx.send("🌈 Visualizer off.")
+        try:
+            name = p.change_preset("next" if word == "next" else "previous" if word in ("previous", "prev", "back")
+                                   else what)
+        except KeyError:
+            return await ctx.send(fail("I don't know that look. `visualizer list` shows them."))
+        await ctx.send(f"🎨 Look: **{name}**" + ("" if p.visualizer is not None else " (when the visualizer is on)"))
+
     # -- control buttons -------------------------------------------------------------------
 
     @commands.Cog.listener()
@@ -522,13 +558,23 @@ class Music(commands.Cog, name="Music"):
         elif action == "stop":
             await p.leave()
             self.players.pop(str(payload.guild_id), None)
-            await p._say(f"⏹️ {who} stopped the music. Bye!")
+            await p._say(f"⏹️ {who} stopped the player. Bye!")
         elif action == "loop":
             p.queue.loop = LOOP_MODES[(LOOP_MODES.index(p.queue.loop) + 1) % len(LOOP_MODES)]
             await p._say(f"🔁 Loop: **{p.queue.loop}**")
         elif action == "shuffle":
             p.queue.shuffle()
             await p._say(f"🔀 {who} shuffled the queue.")
+        elif action == "visualizer" and p.can_visualize():
+            if p.visualizer is not None:
+                p.hide_visualizer()
+                await p._say(f"🌈 {who} turned the visualizer off.")
+            else:
+                err = await p.show_visualizer()
+                await p._say(fail(f"I couldn't start the visualizer: {err}") if err
+                             else f"🌈 {who} turned the visualizer on: **{p.preset}**.")
+        elif action == "preset" and p.can_visualize():
+            await p._say(f"🎨 {who} changed the look: **{p.change_preset('next')}**.")
 
     # -- leaving on its own ----------------------------------------------------------------
 
@@ -556,4 +602,4 @@ class Music(commands.Cog, name="Music"):
 
 
 async def setup(bot):
-    await bot.add_cog(Music(bot))
+    await bot.add_cog(Media(bot))

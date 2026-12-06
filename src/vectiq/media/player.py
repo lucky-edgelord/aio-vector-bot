@@ -8,14 +8,26 @@ import time
 from collections import OrderedDict
 from typing import Any
 
-from ..render.music import CardTrack, PlayerState, now_playing_card
+from ..render.media import CardTrack, PlayerState, now_playing_card
 from .queue import Queue, Track, clock
 from .sources import FFmpegStream, fetch_bytes, ffmpeg_args, stream_url, thumbnail_url
 
 # Reaction buttons under the "Now playing" card. Reacting (or un-reacting) presses the button.
-CONTROLS = {"⏯": "pause", "⏭": "skip", "⏹": "stop", "🔁": "loop", "🔀": "shuffle", "📜": "queue"}
+CONTROLS = {"⏯": "pause", "⏭": "skip", "⏹": "stop", "🔁": "loop", "🔀": "shuffle", "📜": "queue",
+            "🌈": "visualizer", "🎨": "preset"}
+VISUALIZER_CONTROLS = ("🌈", "🎨")          # only shown when the SDK can draw a visualizer
 
-log = logging.getLogger("vectiq.music")
+log = logging.getLogger("vectiq.media")
+
+
+def presets() -> list[str]:
+    """The visualizer looks the SDK knows, in order (empty on an SDK without a visualizer)."""
+    try:
+        import vector
+
+        return list(vector.visualizer_presets())
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def bar(position: float, duration: float, width: int = 18) -> str:
@@ -44,6 +56,9 @@ class Player:
         self._lock = asyncio.Lock()
         self.np_message: Any = None
         self._covers: OrderedDict[str, bytes | None] = OrderedDict()
+        # The visualizer: off unless media.visualizer or `visualizer on`. It runs as the bot's camera while in the call.
+        self.visual = bool(cfg.get("visualizer", False))
+        self.preset = str(cfg.get("visualizer_preset", "") or "")
 
     # -- state -------------------------------------------------------------------------------
 
@@ -69,6 +84,8 @@ class Player:
             extras.append(f"🔁 {self.queue.loop}")
         if self.filter:
             extras.append(f"🎛️ {self.filter}")
+        if self.visualizer is not None:
+            extras.append(f"🌈 {self.preset}")
         who = f" · added by {t.requester_name}" if t.requester_name else ""
         return (f"{state} **{t.title}**\n{t.url}\n{bar(self.position, t.duration)} `{pos}`\n"
                 f"{' · '.join(extras)}{who}")
@@ -84,7 +101,7 @@ class Player:
                     await self._start(track)
                     return track
                 except Exception as exc:  # noqa: BLE001 - skip tracks that won't play
-                    log.warning("music: couldn't play %s: %s", track.url, exc)
+                    log.warning("media: couldn't play %s: %s", track.url, exc)
                     await self._say(f"⚠️ Couldn't play **{track.title}**, skipping it.")
                     track = self.queue.advance(skipped=True)
             self.idle_since = time.monotonic()
@@ -109,10 +126,12 @@ class Player:
 
         async def after(error):
             if error:
-                log.warning("music: playback error: %s", error)
+                log.warning("media: playback error: %s", error)
             if gen == self._gen:             # not replaced by a seek, a filter change or a skip
                 await self.play_next()
 
+        if self.visual and self.visualizer is None:
+            await self.show_visualizer()
         self.vc.play(stream, after=after, bitrate=max(8, min(320, int(cfg.get("bitrate", 128) or 128))))
         if at == 0 and cfg.get("announce", True):
             asyncio.get_running_loop().create_task(self.announce())
@@ -141,7 +160,72 @@ class Player:
             self.vc.stop()
         self.idle_since = time.monotonic()
 
+    # -- visualizer --------------------------------------------------------------------------
+
+    def can_visualize(self) -> bool:
+        return self.vc is not None and hasattr(self.vc, "start_visualizer")
+
+    @property
+    def visualizer(self) -> Any:
+        return getattr(self.vc, "visualizer", None) if self.vc is not None else None
+
+    async def show_visualizer(self) -> str | None:
+        """Turn the visualizer on. Returns why it can't, or None."""
+        self.visual = True
+        if not self.can_visualize():
+            return "this Vector SDK has no visualizer; update vector-sdk-py"
+        if self.visualizer is not None:
+            return None
+        try:
+            v = await self.vc.start_visualizer(preset=self.preset or None)
+        except Exception as exc:  # noqa: BLE001 - a bad preset name: start with the first one
+            if not self.preset:
+                log.warning("media: couldn't start the visualizer: %s", exc)
+                return str(exc)
+            self.preset = ""
+            try:
+                v = await self.vc.start_visualizer()
+            except Exception as exc2:  # noqa: BLE001
+                log.warning("media: couldn't start the visualizer: %s", exc2)
+                return str(exc2)
+        self.preset = v.preset
+        return None
+
+    def hide_visualizer(self) -> None:
+        self.visual = False
+        v = self.visualizer
+        if v is not None:
+            try:
+                v.stop()
+            except Exception:  # noqa: BLE001
+                pass
+            self.vc.visualizer = None
+
+    def change_preset(self, how: str) -> str:
+        """``next``, ``previous`` or a preset name or number. Remembers it even while the visualizer is off."""
+        names = presets()
+        if how in ("next", "previous", "prev"):
+            v = self.visualizer
+            if v is not None:
+                self.preset = v.next_preset() if how == "next" else v.previous_preset()
+                return self.preset
+            i = names.index(self.preset) if self.preset in names else -1
+            self.preset = names[(i + (1 if how == "next" else -1)) % len(names)] if names else self.preset
+            return self.preset
+        if how.isdigit() and names and 1 <= int(how) <= len(names):
+            how = names[int(how) - 1]
+        match = next((n for n in names if n.lower() == how.lower()), None) or \
+            next((n for n in names if how.lower() in n.lower()), None)
+        if match is None:
+            raise KeyError(how)
+        self.preset = match
+        if self.visualizer is not None:
+            self.preset = self.visualizer.set_preset(match)
+        return self.preset
+
     async def leave(self) -> None:
+        self.hide_visualizer()
+        self.visual = bool(self.cog.cfg.get("visualizer", False))
         await self.stop()
         if self.vc is not None:
             try:
@@ -170,7 +254,8 @@ class Player:
         nxt = self.queue.tracks[0].title if self.queue.tracks else ""
         return PlayerState(position=self.position, paused=bool(self.vc and self.vc.is_paused()), volume=self.volume,
                            loop=self.queue.loop, filter=self.filter, up_next=len(self.queue),
-                           queue_seconds=self.queue.total_seconds(), next_title=nxt)
+                           queue_seconds=self.queue.total_seconds(), next_title=nxt,
+                           visualizer=self.preset if self.visualizer is not None else "")
 
     def caption(self) -> str:
         t = self.current
@@ -186,7 +271,7 @@ class Player:
             ct = await self.card_track(self.current)
             return await asyncio.to_thread(now_playing_card, ct, self.state(), community=getattr(self.guild, "name", ""))
         except Exception:  # noqa: BLE001 - fall back to text
-            log.exception("music: couldn't draw the now-playing card")
+            log.exception("media: couldn't draw the now-playing card")
             return None
 
     async def announce(self, channel: Any = None) -> Any:
@@ -205,11 +290,13 @@ class Player:
             else:
                 msg = await channel.send(self.caption() + "\n" + self.now_text().split("\n", 2)[-1])
         except Exception:  # noqa: BLE001
-            log.exception("music: couldn't post now playing")
+            log.exception("media: couldn't post now playing")
             return None
         self.np_message = msg
         if self.cog.cfg.get("controls", True):
             for emoji in CONTROLS:
+                if emoji in VISUALIZER_CONTROLS and not self.can_visualize():
+                    continue
                 try:
                     await msg.add_reaction(emoji)
                 except Exception:  # noqa: BLE001

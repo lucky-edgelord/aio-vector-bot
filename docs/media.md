@@ -1,22 +1,22 @@
 ---
-title: Music
+title: Media
 group: Events and play
 order: 3
-summary: Music in voice channels with a queue, loops, shuffle, filters, vote-skips, a DJ role and 24/7 mode.
+summary: Music and video in voice channels with a queue, loops, shuffle, filters, vote-skips, a DJ role, 24/7 mode and a visualizer.
 ---
 
-Vectiq plays music in Vector voice channels, with the commands people know from the big Discord music bots.
+Vectiq plays music and video in Vector voice channels, with the commands people know from the big Discord music bots.
 
 ## Setup
 
-Music needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org):
+Media needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org):
 
 ```sh
-pip install "vectiq[music]"          # or .venv/bin/pip install -e ".[music]" in the bot's folder
+pip install "vectiq[media]"          # or .venv/bin/pip install -e ".[media]" in the bot's folder
 brew install ffmpeg                  # macOS; apt install ffmpeg on Debian/Ubuntu; winget install ffmpeg on Windows
 ```
 
-The Docker image includes ffmpeg; build it with `EXTRAS=dashboard,webhooks,music`. Then run `!module on music`.
+The Docker image includes ffmpeg; build it with `EXTRAS=dashboard,webhooks,media`. Then run `!module on media`.
 
 ## Playing
 
@@ -41,7 +41,7 @@ Mini games have their own command, `game`: `!game tictactoe`. See [Mini games](g
 
 ## Cards and buttons
 
-![The Now playing card](images/music-now-playing.png)
+![The Now playing card](images/media-now-playing.png)
 
 Each new song gets a **Now playing** card with the cover art, a progress bar, the volume, loop and filter, and who added it. Reaction buttons sit underneath:
 
@@ -53,12 +53,27 @@ Each new song gets a **Now playing** card with the cover art, a progress bar, th
 | 🔁 | cycle loop: off, track, queue |
 | 🔀 | shuffle |
 | 📜 | show the queue |
+| 🌈 | visualizer on or off (DJs) |
+| 🎨 | next visualizer look (DJs) |
 
 Reacting presses a button, and taking the reaction back presses it again, so you can press twice in a row. `nowplaying` posts a fresh card, and `queue` shows the queue as a card with covers.
 
-![The queue card](images/music-queue.png)
+![The queue card](images/media-queue.png)
 
 Turn the pictures off with `cards: false`, or the buttons with `controls: false`.
+
+## Visualizer
+
+The bot can show a MilkDrop-style light show as video while music plays: colours and shapes that move with the beat, drawn by [vector-milkdrop](https://github.com/lucky-edgelord/vector-milkdrop). It's off unless you ask for it. Turn on video in the call to watch.
+
+```text
+!visualizer on          # start it (DJs)
+!visualizer next        # the next look; also previous, or a name or number
+!visualizer list        # every look
+!visualizer off
+```
+
+The 🌈 and 🎨 buttons do the same, and the Now playing card shows the look while it's on. Set `visualizer: true` to start it with every song, and `visualizer_preset` for the look it starts with. It needs a vector-sdk-py with the visualizer (update the bot to get one); on an older SDK the 🌈 and 🎨 buttons don't appear.
 
 ## YouTube on servers
 
@@ -75,8 +90,8 @@ The bot leaves when it's been alone for `leave_when_alone_seconds`, or has had n
 
 ## Commands
 
-{{commands:Music}}
+{{commands:Media}}
 
 ## Settings
 
-{{config:music}}
+{{config:media}}

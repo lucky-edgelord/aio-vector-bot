@@ -54,10 +54,11 @@ DEFAULTS: dict[str, Any] = {
                    "sightengine": {"user_env": "SIGHTENGINE_USER", "secret_env": "SIGHTENGINE_SECRET",
                                    "models": "nudity-2.1", "strict": False},
                    "http": {"url": "", "score_field": "score", "header": "", "header_env": ""}},
-    "music": {"dj_role": "DJ", "default_volume": 80, "max_volume": 150, "max_queue": 500, "max_track_minutes": 0,
+    "media": {"dj_role": "DJ", "default_volume": 80, "max_volume": 150, "max_queue": 500, "max_track_minutes": 0,
               "vote_skip_ratio": 0.5, "leave_when_alone_seconds": 60, "leave_when_idle_seconds": 300,
               "stay_247": False, "announce": True, "cards": True, "controls": True, "search": "ytsearch", "allow_playlists": True,
-              "max_playlist": 100, "ffmpeg": "ffmpeg", "bitrate": 128, "cookies_file": ""},
+              "max_playlist": 100, "ffmpeg": "ffmpeg", "bitrate": 128, "visualizer": False,
+              "visualizer_preset": "Neon Bloom", "cookies_file": ""},
     "notifications": {"channel": "announcements", "check_minutes": 5, "max_per_check": 3, "messages": {},
                       "feeds": [], "twitch": {"client_id_env": "TWITCH_CLIENT_ID",
                                               "client_secret_env": "TWITCH_CLIENT_SECRET"}},
@@ -343,13 +344,13 @@ class Config:
 
         if (bad := sentire_problems(d["sentire"])):
             raise ConfigError(bad[0])
-        mu = d["music"]
+        mu = d["media"]
         if mu["search"] not in ("ytsearch", "scsearch", "ytmsearch"):
-            raise ConfigError("music.search must be ytsearch (YouTube), ytmsearch (YouTube Music) or scsearch (SoundCloud)")
+            raise ConfigError("media.search must be ytsearch (YouTube), ytmsearch (YouTube Music) or scsearch (SoundCloud)")
         if not 0 < float(mu["vote_skip_ratio"]) <= 1:
-            raise ConfigError("music.vote_skip_ratio must be more than 0 and at most 1, e.g. 0.5")
+            raise ConfigError("media.vote_skip_ratio must be more than 0 and at most 1, e.g. 0.5")
         if not 0 <= int(mu["default_volume"]) <= int(mu["max_volume"]):
-            raise ConfigError("music.default_volume must be between 0 and max_volume")
+            raise ConfigError("media.default_volume must be between 0 and max_volume")
         feeds = d["notifications"]["feeds"]
         if not isinstance(feeds, list):
             raise ConfigError("notifications.feeds must be a list")

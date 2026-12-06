@@ -42,7 +42,7 @@ Restore points are saved in `docker-data/restore-points`; copy that folder off t
 
 ## Optional modules
 
-The image includes the dashboard, webhooks and music (with ffmpeg). To add more, change `EXTRAS` in `docker-compose.yml`, for example `dashboard,webhooks,music,nudenet`, then `docker compose up -d --build`. See [Modules](modules.md).
+The image includes the dashboard, webhooks and media (with ffmpeg). To add more, change `EXTRAS` in `docker-compose.yml`, for example `dashboard,webhooks,media,nudenet`, then `docker compose up -d --build`. See [Modules](modules.md).
 
 ## Settings
 
