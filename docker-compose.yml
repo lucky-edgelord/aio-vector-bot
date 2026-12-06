@@ -7,7 +7,7 @@ services:
     build:
       context: .
       args:
-        EXTRAS: dashboard,webhooks,music   # add nudenet for local nudity detection
+        EXTRAS: dashboard,webhooks,media   # add nudenet for local nudity detection
         SENTIRE: "0"                       # "1" builds the Sentire moderation bot into the image
     image: vectiq:latest
     restart: unless-stopped

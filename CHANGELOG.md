@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Music is now **Media** (`modules.media`, the `media:` settings, `pip install "vectiq[media]"`). Rename `music:`
+  to `media:` and `modules.music` to `modules.media` in config.yaml; the `music` extra is gone (`media` has yt-dlp).
+- Media visualizer: an optional MilkDrop-style light show as the bot's video while music plays (vector-milkdrop).
+  Off by default (`media.visualizer`); `!visualizer on|off|next|previous|list|<look>`, 🌈 and 🎨 buttons on the Now
+  playing card, which shows the look.
 - Dashboard access by role: a community's owner (or a bot owner) chooses, per Vector role and for community admins,
   what they can see and change: Everything, Moderator, Helper, Look only, Nothing, or area by area (Overview, Members,
   Moderation, Tickets, Channels & roles, Role menus, Onboarding, Leveling, Economy, Giveaways, Games, Security cam,

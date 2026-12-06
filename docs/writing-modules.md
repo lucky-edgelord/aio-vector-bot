@@ -63,7 +63,7 @@ async def setup(bot):
 | `name` | Lowercase id: `modules.<name>` in config.yaml, `!module on <name>`. It can't be a built-in's name. |
 | `label`, `help`, `group` | What people see. `group` is Safety, Members, Community, Fun, Integrations, or a new one. |
 | `cogs` | Where the code is. Blank means the plugin's own file; `.cog` means `cog.py` inside a plugin folder; packages give full import paths. |
-| `provides` | The job it does. Blank means its own name. `"automod"` (Sentire's job), `"verification"`, `"music"`... replace that built-in. |
+| `provides` | The job it does. Blank means its own name. `"automod"` (Sentire's job), `"verification"`, `"media"`... replace that built-in. |
 | `defaults` | Its settings section, `<name>:` in config.yaml. |
 | `settings` | `field(...)`s shown on the dashboard's Settings page and asked in the setup wizard. Paths start with `<name>.`. |
 | `wizard` | What the setup wizard says before asking those settings. |

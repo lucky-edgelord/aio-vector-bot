@@ -112,8 +112,9 @@ BUILTIN: tuple[Module, ...] = (
            ("vectiq.cogs.leveling",)),
     Module("economy", "Economy", "Coins, daily and work rewards, shop", "Fun", ("vectiq.cogs.economy",)),
     Module("giveaways", "Giveaways", "Timed giveaways with reaction entry", "Fun", ("vectiq.cogs.giveaways",)),
-    Module("music", "Music", "Plays music in voice channels: search or links, a queue, loops, filters, vote-skips "
-           "and a DJ role", "Fun", ("vectiq.cogs.music",), default=False, extra="music", imports=("yt_dlp",)),
+    Module("media", "Media", "Plays music and video in voice channels: search or links, a queue, loops, filters, "
+           "vote-skips, a DJ role and an optional visualizer", "Fun", ("vectiq.cogs.media",), default=False,
+           extra="media", imports=("yt_dlp",)),
     Module("games", "Mini games", "WebXDC mini games refereed by the bot", "Fun", ("vectiq.cogs.games",),
            works_with=("economy",)),
     # -- Integrations

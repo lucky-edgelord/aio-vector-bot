@@ -100,7 +100,7 @@ def expand(md: str) -> str:
                     "imageguard": "image-guard", "verification": "verification", "securitycam": "security-cam", "appeals": "appeals",
                     "welcome": "onboarding", "onboarding": "onboarding", "roles": "role-menus", "tickets": "tickets",
                     "events": "events", "notifications": "notifications", "utility": "utility",
-                    "leveling": "leveling", "economy": "economy", "giveaways": "giveaways", "music": "music",
+                    "leveling": "leveling", "economy": "economy", "giveaways": "giveaways", "media": "media",
                     "games": "games", "webhooks": "webhooks", "dashboard": "dashboard", "sentire": "sentire", "mcp": "mcp"}
             rows = ["| Module | Name | What it does | On at first | Extra install |", "|---|---|---|---|---|"]
             for g in modules.GROUPS:
@@ -231,7 +231,7 @@ FEATURES = [
     ("image-guard", "Image guard", "A blocklist of known pictures, plus optional nudity detection: local models or an API."),
     ("mcp", "MCP server", "Let Claude or any MCP client manage your communities: channels, roles, members and more."),
     ("notifications", "Stream & video alerts", "Posts when a YouTube channel uploads, a Twitch channel goes live or a feed updates."),
-    ("music", "Music", "Voice music with a queue, loops, filters, vote-skips, a DJ role and 24/7 mode."),
+    ("media", "Media", "Music and video in voice with a queue, loops, filters, vote-skips, a DJ role, 24/7 mode and a visualizer."),
     ("leveling", "Leveling", "XP for chatting on the familiar MEE6 curve, role rewards, and rank and leaderboard cards as images."),
     ("economy", "Economy", "Coins, daily streaks, work, a bank and a shop that sells roles."),
     ("tickets", "Tickets", "A private channel per request. Staff claim it; anyone closes it with a 🔒 reaction. Transcripts are kept."),

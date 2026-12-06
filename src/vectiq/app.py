@@ -26,7 +26,7 @@ def guard_subcommands(cog) -> None:
     """A group's checks (owner only, Manage Messages...) also protect its subcommands.
 
     With ``invoke_without_command=True`` the command framework (like discord.py) skips the parent's checks when a
-    subcommand is used, so ``!module off music`` would skip the owner check on ``!module``. Copy them down."""
+    subcommand is used, so ``!module off media`` would skip the owner check on ``!module``. Copy them down."""
     for cmd in cog.walk_commands():
         parent = getattr(cmd, "parent", None)
         chain = []

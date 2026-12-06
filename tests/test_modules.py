@@ -35,26 +35,26 @@ async def test_switch_every_module_on_off_and_on_again(make_bot, tmp_path):
         cfg.data["modules"][m] = True
     r = await bot.sync_modules()
     assert r["problems"] == [] and len(r["loaded"]) == len(ONE_PER_JOB)
-    assert {"Sentire (official)", "LinkSafety", "ImageGuard", "Notifications", "Music"} <= set(bot.cogs)
+    assert {"Sentire (official)", "LinkSafety", "ImageGuard", "Notifications", "Media"} <= set(bot.cogs)
     for m in modules.NAMES:
         cfg.data["modules"][m] = False
     r = await bot.sync_modules()
     assert set(bot.cogs) == {"Core", "Restore points", "Updates", "Limits"} and len(r["unloaded"]) == len(ONE_PER_JOB)
-    cfg.data["modules"]["music"] = True
+    cfg.data["modules"]["media"] = True
     r = await bot.sync_modules()
-    assert r["loaded"] == ["music"] and "Music" in bot.cogs
+    assert r["loaded"] == ["media"] and "Media" in bot.cogs
     await bot.sync_modules()                         # nothing changed: nothing happens
-    assert set(bot.cogs) == {"Core", "Restore points", "Updates", "Limits", "Music"}
+    assert set(bot.cogs) == {"Core", "Restore points", "Updates", "Limits", "Media"}
 
 
 async def test_missing_package_is_reported_not_fatal(make_bot, tmp_path, monkeypatch):
     cfg = Config.load("config.yaml", env={"VECTIQ_DATA_DIR": str(tmp_path)})
-    cfg.data["modules"]["music"] = True
-    monkeypatch.setattr(modules.Module, "missing", lambda self: ["yt_dlp"] if self.name == "music" else [])
+    cfg.data["modules"]["media"] = True
+    monkeypatch.setattr(modules.Module, "missing", lambda self: ["yt_dlp"] if self.name == "media" else [])
     bot = make_bot(cfg)
     r = await bot.sync_modules()
-    assert "music" in r["problems"] and "Music" not in bot.cogs and "Moderation" in bot.cogs
-    assert 'pip install "vectiq[music]"' in bot.module_problems["music"]
+    assert "media" in r["problems"] and "Media" not in bot.cogs and "Moderation" in bot.cogs
+    assert 'pip install "vectiq[media]"' in bot.module_problems["media"]
 
 
 def test_modules_that_are_off_are_never_imported(tmp_path):
@@ -65,7 +65,7 @@ def test_modules_that_are_off_are_never_imported(tmp_path):
         f"    cfg = Config.load('config.yaml', env={{'VECTIQ_DATA_DIR': {str(tmp_path)!r}}})\n"
         "    bot = VectiqBot(cfg, await Database(':memory:').connect())\n"
         "    await bot.sync_modules()\n"
-        "    bad = [m for m in ('vectiq.cogs.music', 'vectiq.cogs.imageguard', 'vectiq.cogs.dashboard', 'yt_dlp',"
+        "    bad = [m for m in ('vectiq.cogs.media', 'vectiq.cogs.imageguard', 'vectiq.cogs.dashboard', 'yt_dlp',"
         " 'fastapi', 'vectiq.cogs.linksafety') if m in sys.modules]\n"
         "    print(bad, flush=True)\n"
         "    import os; os._exit(0)\n"     # leave at once: shutting the loop down waits for background work
@@ -88,7 +88,7 @@ def test_old_automod_settings_become_sentire():
 
 
 async def test_group_checks_protect_subcommands(make_bot, tmp_path):
-    """`!module off music` must be owner-only like `!module`; `!imageguard block` needs Manage Messages too."""
+    """`!module off media` must be owner-only like `!module`; `!imageguard block` needs Manage Messages too."""
     cfg = Config.load("config.yaml", env={"VECTIQ_DATA_DIR": str(tmp_path)})
     for m in ONE_PER_JOB:
         cfg.data["modules"][m] = True

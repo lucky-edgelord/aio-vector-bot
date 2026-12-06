@@ -35,7 +35,7 @@ FILTERS: dict[str, str] = {
 }
 
 
-class MusicUnavailable(RuntimeError):
+class MediaUnavailable(RuntimeError):
     pass
 
 
@@ -43,7 +43,7 @@ def _ytdl(extra: dict | None = None, cookies: str = ""):
     try:
         import yt_dlp
     except ImportError as exc:
-        raise MusicUnavailable('music needs yt-dlp: pip install "vectiq[music]"') from exc
+        raise MediaUnavailable('media needs yt-dlp: pip install "vectiq[media]"') from exc
     opts = {"quiet": True, "no_warnings": True, "noplaylist": True, "default_search": "ytsearch",
             "format": "bestaudio[acodec=opus]/bestaudio/best", "skip_download": True, "extract_flat": False,
             "source_address": "0.0.0.0", "cachedir": False}
@@ -203,7 +203,7 @@ class FFmpegStream:
             return subprocess.Popen(self.args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                     stdin=subprocess.DEVNULL)
         self.proc = await asyncio.to_thread(spawn)
-        threading.Thread(target=self._pump, name="vectiq-music-ffmpeg", daemon=True).start()
+        threading.Thread(target=self._pump, name="vectiq-media-ffmpeg", daemon=True).start()
         for _ in range(100):                     # up to 10 s for the first second of audio
             if self._buf.qsize() >= self.PREBUFFER_FRAMES or self._done.is_set():
                 break
