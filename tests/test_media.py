@@ -1,5 +1,6 @@
 """Media: the queue rules, time parsing, the ffmpeg command and the streaming source."""
 
+import asyncio
 import random
 import shutil
 import subprocess
@@ -202,6 +203,8 @@ async def test_play_is_media_and_game_is_games(make_bot, tmp_path):
     await bot.sync_modules()
     assert bot.get_command("play").cog.qualified_name == "Media" and bot.get_command("p").cog.qualified_name == "Media"
     assert bot.get_command("game").cog.qualified_name == "Games"
+    assert bot.get_command("watch").cog.qualified_name == "Media" and bot.get_command("tv") is not None
+    assert hasattr(bot.get_cog("Media").watch, "start"), "Bot TV's command mustn't shadow the leave-when-idle loop"
 
 
 class FakeVisualizer:
@@ -276,3 +279,87 @@ def test_visualizer_settings_and_buttons():
 
     assert DEFAULTS["media"]["visualizer"] is False
     assert {CONTROLS[e] for e in VISUALIZER_CONTROLS} == {"visualizer", "preset"}
+
+
+def test_which_links_have_a_picture():
+    from vectiq.media.sources import _track, has_video, video_format
+
+    assert has_video({"vcodec": "avc1", "acodec": "mp4a"})
+    assert has_video({"formats": [{"vcodec": "none"}, {"vcodec": "vp9"}]})
+    assert not has_video({"formats": [{"vcodec": "none", "acodec": "opus"}]})   # SoundCloud, audio files
+    assert not has_video({"_type": "url", "ie_key": "Youtube", "id": "x"})      # a flat search hit: unknown
+    assert _track({"title": "Clip", "webpage_url": "https://x/clip", "vcodec": "h264"}).video
+    assert "height<=480" in video_format(480) and "acodec!=none" in video_format(480)
+
+
+class FakeVideo:
+    def __init__(self):
+        self.ended = False
+        self.done = asyncio.Event()
+
+    async def wait(self):
+        await self.done.wait()
+        self.ended = True
+
+    def stop(self):
+        self.ended = True
+        self.done.set()
+
+
+class TVCall(VisualVC):
+    def __init__(self):
+        super().__init__()
+        self.videos: list[tuple[str, FakeVideo]] = []
+        self.played = []
+
+    async def play_video(self, url):
+        v = FakeVideo()
+        self.videos.append((url, v))
+        return v
+
+    def is_playing(self):
+        return False
+
+    def stop(self):
+        pass
+
+    def play(self, stream, after=None, bitrate=128):
+        self.played.append(stream)
+
+
+async def test_bot_tv_plays_video_tracks_and_gives_the_camera_back(monkeypatch):
+    from vectiq.media import player as P
+    from vectiq.media.queue import Track
+
+    monkeypatch.setattr(P, "video_url", lambda t, c="", h=720: f"https://cdn/{t.title}.mp4")
+    monkeypatch.setattr(P, "stream_url", lambda t, c="": (f"https://cdn/{t.title}.opus", {}))
+
+    class Stream:
+        def __init__(self, *a, **k):
+            self.volume, self.position = 1.0, 0.0
+
+    monkeypatch.setattr(P, "FFmpegStream", Stream)
+    said = []
+    cfg = {"announce": False, "visualizer": True}
+    p = P.Player(SimpleNamespace(cfg=cfg), SimpleNamespace(name="G"), TVCall(), None)
+
+    async def say(t):
+        said.append(t)
+
+    p._say = say
+    p.queue.add([Track("Clip", "https://x/clip", video=True), Track("Song", "https://x/song")])
+    await p.play_next()
+    assert p.vc.videos and p.vc.videos[0][0] == "https://cdn/Clip.mp4" and p.showing_video()
+    assert p.visualizer is None, "the video has the camera"
+    assert p.playing() and "📺" in p.now_text() and p.caption().startswith("📺")
+    p.vc.videos[0][1].stop()                       # the video ends: the song plays, with the visualizer back
+    for _ in range(100):
+        if p.vc.played:
+            break
+        await asyncio.sleep(0.01)
+    assert p.current.title == "Song" and len(p.vc.played) == 1 and not p.showing_video()
+    assert p.visualizer is not None
+
+    cfg["video"] = False                           # owners can keep it to sound only
+    assert not p.can_video()
+

@@ -19,6 +19,7 @@ class Track:
     requester: str = ""            # member id
     requester_name: str = ""
     live: bool = False
+    video: bool = False            # play the picture too (Bot TV), not just the sound
 
     def length(self) -> str:
         return "live" if self.live else (clock(self.duration) if self.duration else "?")
