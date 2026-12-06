@@ -65,7 +65,7 @@ def test_ffmpeg_command():
     args = ffmpeg_args("https://cdn.test/a", headers={"User-Agent": "x"}, start=12.5, filter_name="nightcore")
     assert "-reconnect" in args and args[args.index("-ss") + 1] == "12.50"
     assert args[args.index("-af") + 1] == FILTERS["nightcore"]
-    assert args[-6:] == ["-f", "s16le", "-ar", "48000", "-ac", "1", "pipe:1"][-6:]
+    assert args[-7:] == ["-f", "s16le", "-ar", "48000", "-ac", "2", "pipe:1"]
     assert "-af" not in ffmpeg_args("/tmp/a.mp3")
 
 
@@ -89,6 +89,13 @@ async def test_stream_reads_frames_and_tracks_position(tmp_path):
         n += 1
     s.cleanup()
     assert 70 <= n <= 80 and abs(s.position - 2.0) < 0.1
+
+
+def test_music_is_stereo_unless_asked():
+    assert ffmpeg_args("x.mp3")[-3:-1] == ["-ac", "2"]
+    assert ffmpeg_args("x.mp3", stereo=False)[-3:-1] == ["-ac", "1"]
+    assert FFmpegStream([], stereo=True).FRAME_BYTES == 3840 and FFmpegStream([]).is_stereo()
+    assert FFmpegStream([], stereo=False).FRAME_BYTES == 1920
 
 
 # -- cards and buttons ---------------------------------------------------------------------------------
