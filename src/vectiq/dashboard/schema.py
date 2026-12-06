@@ -191,6 +191,9 @@ GROUPS: list[dict[str, Any]] = [
         field("media.controls", "Reaction buttons", "bool", "⏯ ⏭ ⏹ 🔁 🔀 📜 under Now playing, and 🌈 🎨 for the visualizer"),
         field("media.visualizer", "Visualizer", "bool", "A MilkDrop-style light show as video while music plays"),
         field("media.visualizer_preset", "Visualizer look", "text", "e.g. Neon Bloom; !visualizer list shows them"),
+        field("media.video", "Bot TV", "bool", "A link to a video plays its picture too; !watch always does"),
+        field("media.max_video_height", "Sharpest video (pixels high)", "int", "Lower uses less bandwidth",
+              minimum=144, maximum=1080),
     ]},
     {"id": "notifications", "title": "Stream & video alerts", "fields": [
         field("notifications.channel", "Default channel", "channel", "Where alerts go unless a feed says otherwise"),

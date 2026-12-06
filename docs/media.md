@@ -62,6 +62,19 @@ Reacting presses a button, and taking the reaction back presses it again, so you
 
 Turn the pictures off with `cards: false`, or the buttons with `controls: false`.
 
+## Bot TV
+
+Videos play as the bot's camera, picture and sound together. Turn on video in the call to watch.
+
+```text
+!play https://www.youtube.com/watch?v=...    # a link to a video shows the picture too
+!watch lofi hip hop                          # search, or anything, as video
+```
+
+A link to a video (YouTube, a direct `.mp4`, and most sites yt-dlp knows) plays as video; search words, playlists and audio-only links play sound only, as before. `watch` (or `tv`) always plays video. Set `video: false` to keep everything to sound only, and `max_video_height` (default 720) for the sharpest picture to fetch; lower uses less bandwidth.
+
+Videos play from the start at their own volume: `pause`, `seek`, volume and filters apply from the next song. `skip`, `stop`, `replay`, the queue and the vote-skip work as usual. The visualizer steps aside while a video plays and comes back after it.
+
 ## Visualizer
 
 The bot can show a MilkDrop-style light show as video while music plays: colours and shapes that move with the beat, drawn by [vector-milkdrop](https://github.com/lucky-edgelord/vector-milkdrop). It's off unless you ask for it. Turn on video in the call to watch.

@@ -61,7 +61,36 @@ def _track(info: dict[str, Any], requester: str = "", requester_name: str = "") 
     return Track(title=info.get("title") or url, url=url, duration=int(info.get("duration") or 0),
                  uploader=info.get("uploader") or info.get("channel") or info.get("artist") or "",
                  thumbnail=info.get("thumbnail") or (thumbs[-1] if thumbs else ""), requester=requester,
-                 requester_name=requester_name, live=bool(info.get("is_live")))
+                 requester_name=requester_name, live=bool(info.get("is_live")), video=has_video(info))
+
+
+def has_video(info: dict[str, Any]) -> bool:
+    """Does a fully looked-up link have a picture? (Flat search and playlist entries don't say, so: no.)"""
+    if info.get("_type") == "url" or info.get("ie_key") and not info.get("formats"):
+        return False
+    vc = info.get("vcodec")
+    if vc and vc != "none":
+        return True
+    return any((f.get("vcodec") or "none") != "none" for f in info.get("formats") or [] if isinstance(f, dict))
+
+
+def video_format(max_height: int) -> str:
+    """yt-dlp's pick for Bot TV: one file with both picture and sound (ffmpeg plays a single link)."""
+    h = max(144, int(max_height or 720))
+    return (f"best[vcodec!=none][acodec!=none][height<={h}]/best[vcodec!=none][acodec!=none]"
+            f"/best[height<={h}]/best")
+
+
+def video_url(track: Track, cookies: str = "", max_height: int = 720) -> str:
+    """Blocking. The direct link for a track's picture and sound together."""
+    with _ytdl({"format": video_format(max_height)}, cookies) as ydl:
+        info = ydl.extract_info(track.url, download=False)
+    if info.get("entries"):
+        info = next(e for e in info["entries"] if e)
+    if not track.duration and info.get("duration"):
+        track.duration = int(info["duration"])
+    track.live = track.live or bool(info.get("is_live"))
+    return info["url"]
 
 
 YT_ID = re.compile(r"(?:v=|youtu\.be/|/shorts/|/live/)([\w-]{11})")

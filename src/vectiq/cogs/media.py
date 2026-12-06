@@ -144,13 +144,18 @@ class Media(commands.Cog, name="Media"):
             return None
         return tracks
 
-    async def enqueue(self, ctx, query: str, *, front: bool = False):
+    async def enqueue(self, ctx, query: str, *, front: bool = False, video: bool = False):
         p = await self.connect(ctx)
         if p is None:
             return
+        if video and not p.can_video():
+            return await ctx.send(fail("Video is off here (`media.video`), or this bot's Vector SDK can't send it."))
         tracks = await self.find(ctx, query)
         if not tracks:
             return
+        if video:
+            for t in tracks:
+                t.video = True
         added = p.queue.add(tracks, front=front)
         if added == 0:
             return await ctx.send(fail(f"The queue is full ({p.queue.max_size} tracks)."))
@@ -171,6 +176,13 @@ class Media(commands.Cog, name="Media"):
         if not query:
             return await ctx.send("What should I play? `play <song name or link>`. Mini games are `game <name>`.")
         await self.enqueue(ctx, query)
+
+    @commands.command(name="watch", aliases=["tv", "pv", "playvideo"])
+    async def watch_(self, ctx, *, query: str = ""):
+        """Bot TV: play a video, picture and sound, as the bot's camera. Search words or a link."""
+        if not query:
+            return await ctx.send("What should I show? `watch <video name or link>`. Turn on video in the call to see it.")
+        await self.enqueue(ctx, query, video=True)
 
     @commands.command(aliases=["pn", "playtop"])
     async def playnext(self, ctx, *, query: str):
@@ -228,7 +240,9 @@ class Media(commands.Cog, name="Media"):
     async def pause(self, ctx):
         """Pause."""
         p = await self.need_player(ctx, dj=True)
-        if p is not None and p.vc.is_playing():
+        if p is not None and p.showing_video():
+            await ctx.send(fail("Videos can't pause. `skip` or `stop` instead."))
+        elif p is not None and p.vc.is_playing():
             p.vc.pause()
             await ctx.send("⏸️ Paused. `resume` to carry on.")
 
@@ -305,6 +319,8 @@ class Media(commands.Cog, name="Media"):
             return
         if p.current.live:
             return await ctx.send(fail("You can't seek in a live stream."))
+        if p.showing_video():
+            return await ctx.send(fail("Videos play from the start; `replay` starts this one again."))
         try:
             rel = to[0] in "+-"
             secs = parse_time(to.lstrip("+-"))
@@ -443,7 +459,8 @@ class Media(commands.Cog, name="Media"):
         if not 0 <= percent <= top:
             return await ctx.send(fail(f"Pick 0 to {top}."))
         p.set_volume(percent)
-        await ctx.send(f"🔊 {percent}%")
+        await ctx.send(f"🔊 {percent}%" + (" (from the next song; videos play at their own volume)"
+                                          if p.showing_video() else ""))
 
     @commands.command(aliases=["fx", "effect"])
     async def filter(self, ctx, name: str = ""):
@@ -457,6 +474,8 @@ class Media(commands.Cog, name="Media"):
         if name not in FILTERS and name not in ("off", "none", "clear"):
             return await ctx.send(fail("Unknown filter. Try: " + ", ".join(FILTERS)))
         p.filter = "" if name in ("off", "none", "clear") else name
+        if p.showing_video():
+            return await ctx.send(f"🎛️ Filter: **{p.filter or 'off'}** (from the next song; videos play as they are)")
         if p.current is not None and not p.current.live:
             await p.restart_at(p.position)
         await ctx.send(f"🎛️ Filter: **{p.filter or 'off'}**")
@@ -493,6 +512,8 @@ class Media(commands.Cog, name="Media"):
             err = await p.show_visualizer()
             if err:
                 return await ctx.send(fail(f"I couldn't start the visualizer: {err}"))
+            if p.showing_video():
+                return await ctx.send("🌈 The visualizer comes on after this video.")
             return await ctx.send(f"🌈 Visualizer on: **{p.preset}**. Turn on video in the call to watch.")
         if word in ("off", "stop", "hide"):
             p.hide_visualizer()

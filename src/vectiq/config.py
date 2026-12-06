@@ -58,7 +58,7 @@ DEFAULTS: dict[str, Any] = {
               "vote_skip_ratio": 0.5, "leave_when_alone_seconds": 60, "leave_when_idle_seconds": 300,
               "stay_247": False, "announce": True, "cards": True, "controls": True, "search": "ytsearch", "allow_playlists": True,
               "max_playlist": 100, "ffmpeg": "ffmpeg", "bitrate": 128, "visualizer": False,
-              "visualizer_preset": "Neon Bloom", "cookies_file": ""},
+              "visualizer_preset": "Neon Bloom", "video": True, "max_video_height": 720, "cookies_file": ""},
     "notifications": {"channel": "announcements", "check_minutes": 5, "max_per_check": 3, "messages": {},
                       "feeds": [], "twitch": {"client_id_env": "TWITCH_CLIENT_ID",
                                               "client_secret_env": "TWITCH_CLIENT_SECRET"}},

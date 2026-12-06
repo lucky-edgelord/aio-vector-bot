@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Bot TV: a link to a video plays its picture as well as its sound (`media.video`, on by default), and `!watch`
+  (`!tv`) plays anything as video. `media.max_video_height` (720) caps the quality. Videos play from the start at
+  their own volume; the visualizer steps aside while one plays.
 - Music is now **Media** (`modules.media`, the `media:` settings, `pip install "vectiq[media]"`). Rename `music:`
   to `media:` and `modules.music` to `modules.media` in config.yaml; the `music` extra is gone (`media` has yt-dlp).
 - Media visualizer: an optional MilkDrop-style light show as the bot's video while music plays (vector-milkdrop).

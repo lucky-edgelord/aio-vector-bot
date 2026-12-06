@@ -10,7 +10,7 @@ from typing import Any
 
 from ..render.media import CardTrack, PlayerState, now_playing_card
 from .queue import Queue, Track, clock
-from .sources import FFmpegStream, fetch_bytes, ffmpeg_args, stream_url, thumbnail_url
+from .sources import FFmpegStream, fetch_bytes, ffmpeg_args, stream_url, thumbnail_url, video_url
 
 # Reaction buttons under the "Now playing" card. Reacting (or un-reacting) presses the button.
 CONTROLS = {"⏯": "pause", "⏭": "skip", "⏹": "stop", "🔁": "loop", "🔀": "shuffle", "📜": "queue",
@@ -59,6 +59,9 @@ class Player:
         # The visualizer: off unless media.visualizer or `visualizer on`. It runs as the bot's camera while in the call.
         self.visual = bool(cfg.get("visualizer", False))
         self.preset = str(cfg.get("visualizer_preset", "") or "")
+        # Bot TV: a video track plays as the bot's camera, picture and sound together.
+        self.video: Any = None
+        self.video_started = 0.0
 
     # -- state -------------------------------------------------------------------------------
 
@@ -68,16 +71,34 @@ class Player:
 
     @property
     def position(self) -> float:
+        if self.video is not None:
+            return time.monotonic() - self.video_started
         return self.stream.position if self.stream else 0.0
 
     def playing(self) -> bool:
-        return self.current is not None and self.vc is not None and (self.vc.is_playing() or self.vc.is_paused())
+        if self.current is None or self.vc is None:
+            return False
+        return self.showing_video() or self.vc.is_playing() or self.vc.is_paused()
+
+    def can_video(self) -> bool:
+        return self.vc is not None and hasattr(self.vc, "play_video") and bool(self.cog.cfg.get("video", True))
+
+    def showing_video(self) -> bool:
+        return self.video is not None and not getattr(self.video, "ended", True)
+
+    def stop_video(self) -> None:
+        v, self.video = self.video, None
+        if v is not None:
+            try:
+                v.stop()
+            except Exception:  # noqa: BLE001
+                pass
 
     def now_text(self) -> str:
         t = self.current
         if t is None:
             return "Nothing is playing."
-        state = "⏸️" if self.vc.is_paused() else "▶️"
+        state = "📺" if self.showing_video() else "⏸️" if self.vc.is_paused() else "▶️"
         pos = f"{clock(self.position)} / {t.length()}"
         extras = [f"🔊 {self.volume}%"]
         if self.queue.loop != "off":
@@ -86,6 +107,8 @@ class Player:
             extras.append(f"🎛️ {self.filter}")
         if self.visualizer is not None:
             extras.append(f"🌈 {self.preset}")
+        if self.showing_video():
+            extras.append("📺 video")
         who = f" · added by {t.requester_name}" if t.requester_name else ""
         return (f"{state} **{t.title}**\n{t.url}\n{bar(self.position, t.duration)} `{pos}`\n"
                 f"{' · '.join(extras)}{who}")
@@ -110,8 +133,11 @@ class Player:
             return None
 
     async def _start(self, track: Track, at: float = 0.0) -> None:
+        if track.video and self.can_video():
+            return await self._start_video(track)
         url, headers = await asyncio.to_thread(stream_url, track, str(self.cog.cfg.get("cookies_file", "") or ""))
         cfg = self.cog.cfg
+        self.stop_video()
         stereo = hasattr(self.vc, "say_stereo")      # an SDK from before stereo sends mono only
         stream = FFmpegStream(ffmpeg_args(url, headers=headers, start=at, filter_name=self.filter,
                                           ffmpeg=str(cfg.get("ffmpeg", "ffmpeg")), stereo=stereo),
@@ -136,6 +162,40 @@ class Player:
         if at == 0 and cfg.get("announce", True):
             asyncio.get_running_loop().create_task(self.announce())
 
+    async def _start_video(self, track: Track) -> None:
+        """Bot TV: the picture and its sound as the bot's camera. Videos play from the start, at their own volume."""
+        cfg = self.cog.cfg
+        url = await asyncio.to_thread(video_url, track, str(cfg.get("cookies_file", "") or ""),
+                                      int(cfg.get("max_video_height", 720) or 720))
+        self._gen += 1
+        gen = self._gen
+        if self.vc.is_playing() or self.vc.is_paused():
+            self.vc.stop()
+        self.stream = None
+        self.stop_video()
+        if self.visualizer is not None:          # one camera: the video takes it, the visualizer comes back after
+            v = self.visualizer
+            try:
+                v.stop()
+            except Exception:  # noqa: BLE001
+                pass
+            self.vc.visualizer = None
+        video = await self.vc.play_video(url)
+        self.video, self.video_started = video, time.monotonic()
+
+        async def ended():
+            try:
+                await video.wait()
+            except Exception as exc:  # noqa: BLE001
+                log.warning("media: video error: %s", exc)
+            if gen == self._gen:
+                self.video = None
+                await self.play_next()
+
+        asyncio.get_running_loop().create_task(ended())
+        if cfg.get("announce", True):
+            asyncio.get_running_loop().create_task(self.announce())
+
     async def skip(self) -> Track | None:
         self._gen += 1                       # the old track's after-callback must not advance again
         return await self.play_next(skipped=True)
@@ -156,6 +216,7 @@ class Player:
         self._gen += 1
         self.queue.clear()
         self.queue.current = None
+        self.stop_video()
         if self.vc is not None:
             self.vc.stop()
         self.idle_since = time.monotonic()
@@ -174,8 +235,8 @@ class Player:
         self.visual = True
         if not self.can_visualize():
             return "this Vector SDK has no visualizer; update vector-sdk-py"
-        if self.visualizer is not None:
-            return None
+        if self.visualizer is not None or self.showing_video():
+            return None                          # a video has the camera; the visualizer follows it
         try:
             v = await self.vc.start_visualizer(preset=self.preset or None)
         except Exception as exc:  # noqa: BLE001 - a bad preset name: start with the first one
@@ -262,7 +323,8 @@ class Player:
         if t is None:
             return "Nothing is playing."
         who = f" · added by {t.requester_name}" if t.requester_name else ""
-        return f"🎶 **{t.title}** `{t.length()}`{who}\n{t.url}"
+        icon = "📺" if t.video and self.can_video() else "🎶"
+        return f"{icon} **{t.title}** `{t.length()}`{who}\n{t.url}"
 
     async def now_playing_png(self) -> bytes | None:
         if self.current is None or not self.cog.cfg.get("cards", True):
