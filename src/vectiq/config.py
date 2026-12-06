@@ -57,7 +57,7 @@ DEFAULTS: dict[str, Any] = {
     "music": {"dj_role": "DJ", "default_volume": 80, "max_volume": 150, "max_queue": 500, "max_track_minutes": 0,
               "vote_skip_ratio": 0.5, "leave_when_alone_seconds": 60, "leave_when_idle_seconds": 300,
               "stay_247": False, "announce": True, "cards": True, "controls": True, "search": "ytsearch", "allow_playlists": True,
-              "max_playlist": 100, "ffmpeg": "ffmpeg", "cookies_file": ""},
+              "max_playlist": 100, "ffmpeg": "ffmpeg", "bitrate": 128, "cookies_file": ""},
     "notifications": {"channel": "announcements", "check_minutes": 5, "max_per_check": 3, "messages": {},
                       "feeds": [], "twitch": {"client_id_env": "TWITCH_CLIENT_ID",
                                               "client_secret_env": "TWITCH_CLIENT_SECRET"}},

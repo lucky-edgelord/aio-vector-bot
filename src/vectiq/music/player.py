@@ -95,8 +95,10 @@ class Player:
     async def _start(self, track: Track, at: float = 0.0) -> None:
         url, headers = await asyncio.to_thread(stream_url, track, str(self.cog.cfg.get("cookies_file", "") or ""))
         cfg = self.cog.cfg
+        stereo = hasattr(self.vc, "say_stereo")      # an SDK from before stereo sends mono only
         stream = FFmpegStream(ffmpeg_args(url, headers=headers, start=at, filter_name=self.filter,
-                                          ffmpeg=str(cfg.get("ffmpeg", "ffmpeg"))), start=at)
+                                          ffmpeg=str(cfg.get("ffmpeg", "ffmpeg")), stereo=stereo),
+                              start=at, stereo=stereo)
         stream.volume = self.volume / 100
         self._gen += 1
         gen = self._gen
@@ -111,7 +113,7 @@ class Player:
             if gen == self._gen:             # not replaced by a seek, a filter change or a skip
                 await self.play_next()
 
-        self.vc.play(stream, after=after)
+        self.vc.play(stream, after=after, bitrate=max(8, min(320, int(cfg.get("bitrate", 128) or 128))))
         if at == 0 and cfg.get("announce", True):
             asyncio.get_running_loop().create_task(self.announce())
 

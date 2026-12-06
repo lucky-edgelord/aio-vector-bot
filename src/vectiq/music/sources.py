@@ -128,8 +128,8 @@ def stream_url(track: Track, cookies: str = "") -> tuple[str, dict[str, str]]:
 
 
 def ffmpeg_args(url: str, *, headers: dict | None = None, start: float = 0, volume: float = 1.0,
-                filter_name: str = "", ffmpeg: str = "ffmpeg") -> list[str]:
-    """The ffmpeg command that turns ``url`` into 48 kHz mono 16-bit PCM on stdout."""
+                filter_name: str = "", ffmpeg: str = "ffmpeg", stereo: bool = True) -> list[str]:
+    """The ffmpeg command that turns ``url`` into 48 kHz 16-bit PCM on stdout: stereo (interleaved) or mono."""
     args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error"]
     if URL.match(url):
         args += ["-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5"]
@@ -143,7 +143,7 @@ def ffmpeg_args(url: str, *, headers: dict | None = None, start: float = 0, volu
         chain.append(f"volume={volume:.2f}")
     if chain:
         args += ["-af", ",".join(chain)]
-    return args + ["-f", "s16le", "-ar", "48000", "-ac", "1", "pipe:1"]
+    return args + ["-f", "s16le", "-ar", "48000", "-ac", "2" if stereo else "1", "pipe:1"]
 
 
 def scale(pcm: bytes, volume: float) -> bytes:
@@ -161,12 +161,13 @@ class FFmpegStream:
     A reader thread keeps a few seconds of audio buffered, so the voice player (which calls ``read`` on the
     event loop) never waits on the network unless the stream really stalls."""
 
-    FRAME_BYTES = 1920          # 20 ms of 48 kHz mono s16le
     BUFFER_FRAMES = 500         # 10 s
     PREBUFFER_FRAMES = 50       # 1 s before playback starts
 
-    def __init__(self, args: list[str], start: float = 0.0):
+    def __init__(self, args: list[str], start: float = 0.0, stereo: bool = True):
         self.args = args
+        self.stereo = stereo
+        self.FRAME_BYTES = 3840 if stereo else 1920   # 20 ms of 48 kHz s16le
         self.proc: subprocess.Popen | None = None
         self.frames = 0
         self.start = start
@@ -220,6 +221,9 @@ class FFmpegStream:
 
     def is_opus(self) -> bool:
         return False
+
+    def is_stereo(self) -> bool:
+        return self.stereo
 
     def cleanup(self) -> None:
         self._done.set()
