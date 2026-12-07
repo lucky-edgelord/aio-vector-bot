@@ -5,7 +5,7 @@ order: 8
 summary: Browse JSON modules on GitHub and add them from the dashboard, from chat, or by file. Use the default marketplace or your own.
 ---
 
-A marketplace is a GitHub repository of [JSON modules](json-modules.md). The default is [lucky-edgelord/aio-marketplace](https://github.com/lucky-edgelord/aio-marketplace), which also has a [website](https://lucky-edgelord.github.io/aio-marketplace/).
+A marketplace is a GitHub repository of [JSON modules](json-modules.md). The default is [lucky-edgelord/vectiq-marketplace](https://github.com/lucky-edgelord/vectiq-marketplace), which also has a [website](https://lucky-edgelord.github.io/vectiq-marketplace/).
 
 ![The Marketplace on the dashboard](images/dashboard-marketplace-browse.png)
 
@@ -42,4 +42,4 @@ marketplace:
   allow_code: false
 ```
 
-A marketplace repository has `modules/catalog.json` and the module files next to it. The easiest start is to copy aio-marketplace: put your modules in `modules/`, run `python3 tools/make_catalog.py` (it checks every module with the same checker Vectiq uses and writes the catalog), and turn on GitHub Pages (branch `main`, folder `/docs`) for the website.
+A marketplace repository has `modules/catalog.json` and the module files next to it. The easiest start is to copy vectiq-marketplace: put your modules in `modules/`, run `python3 tools/make_catalog.py` (it checks every module with the same checker Vectiq uses and writes the catalog), and turn on GitHub Pages (branch `main`, folder `/docs`) for the website.

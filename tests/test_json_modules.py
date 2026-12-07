@@ -396,10 +396,10 @@ def fake_get(cat: dict, files: dict, seen: list | None = None):
 async def test_marketplace_downloads_and_checks_files():
     cat, files = catalog(faq())
     seen = []
-    mp = Marketplace("lucky-edgelord/aio-marketplace", "main", get=fake_get(cat, files, seen))
+    mp = Marketplace("lucky-edgelord/vectiq-marketplace", "main", get=fake_get(cat, files, seen))
     m, raw, entry = await mp.download("faq")
     assert m["id"] == "faq" and fmt.digest(raw) == entry["sha256"]
-    assert seen[0] == "https://raw.githubusercontent.com/lucky-edgelord/aio-marketplace/main/modules/catalog.json"
+    assert seen[0] == "https://raw.githubusercontent.com/lucky-edgelord/vectiq-marketplace/main/modules/catalog.json"
     await mp.catalog()
     assert len(seen) == 2                                     # the catalog is cached for a while
 
@@ -422,13 +422,13 @@ async def test_marketplace_refuses_tampered_files_odd_entries_and_bad_sources():
 async def test_install_from_a_marketplace_and_see_updates(bot_env, monkeypatch):
     e = bot_env
     cat, files = catalog(faq())
-    e.jm._market = Marketplace("lucky-edgelord/aio-marketplace", "main", get=fake_get(cat, files))
+    e.jm._market = Marketplace("lucky-edgelord/vectiq-marketplace", "main", get=fake_get(cat, files))
     got = await e.jm.browse()
     assert got["modules"][0]["installed_release"] == "" and not got["error"]
     await e.jm.install_from_market("faq", by="o")
-    assert e.lib.source("faq")["source"] == "marketplace lucky-edgelord/aio-marketplace"
+    assert e.lib.source("faq")["source"] == "marketplace lucky-edgelord/vectiq-marketplace"
     cat2, files2 = catalog(faq(release="1.2.0"))
-    e.jm._market = Marketplace("lucky-edgelord/aio-marketplace", "main", get=fake_get(cat2, files2))
+    e.jm._market = Marketplace("lucky-edgelord/vectiq-marketplace", "main", get=fake_get(cat2, files2))
     got = await e.jm.browse()
     assert got["modules"][0]["update"] is True
     await e.jm.install_from_market("faq", by="o")
@@ -494,7 +494,7 @@ async def test_the_catalog_keeps_safe_pictures_and_says_where_they_are():
 
 async def test_installed_modules_know_where_their_pictures_are(bot_env):
     e = bot_env
-    assert e.jm.media_for("marketplace lucky-edgelord/aio-marketplace").endswith("/lucky-edgelord/aio-marketplace/main/modules/")
+    assert e.jm.media_for("marketplace lucky-edgelord/vectiq-marketplace").endswith("/lucky-edgelord/vectiq-marketplace/main/modules/")
     assert e.jm.media_for("file pasted") == "" and e.jm.media_for("marketplace ../x") == ""
 
 

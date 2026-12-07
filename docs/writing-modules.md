@@ -134,10 +134,10 @@ Owners can also install from chat with `!module install <package>`, if `plugins.
 
 ## Example: an AI automod
 
-[`examples/vectiq-ai-automod`](https://github.com/lucky-edgelord/aio-vector-bot/tree/main/examples/vectiq-ai-automod) is a complete plugin in about 120 lines. It does automod's job instead of Sentire: it asks any OpenAI-compatible model (a local Ollama by default, so messages stay on your computer) whether a message breaks your rules.
+[`examples/vectiq-ai-automod`](https://github.com/lucky-edgelord/vectiq-py/tree/main/examples/vectiq-ai-automod) is a complete plugin in about 120 lines. It does automod's job instead of Sentire: it asks any OpenAI-compatible model (a local Ollama by default, so messages stay on your computer) whether a message breaks your rules.
 
 ```sh
-vectiq --install-module "git+https://github.com/lucky-edgelord/aio-vector-bot#subdirectory=examples/vectiq-ai-automod"
+vectiq --install-module "git+https://github.com/lucky-edgelord/vectiq-py#subdirectory=examples/vectiq-ai-automod"
 ```
 
 ```text

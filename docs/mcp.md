@@ -25,9 +25,9 @@ Then `!module on mcp`, or Settings → Modules. The server listens on `http://12
 {
   "mcpServers": {
     "vectiq": {
-      "command": "/path/to/aio-vector-bot/.venv/bin/vectiq",
+      "command": "/path/to/vectiq-py/.venv/bin/vectiq",
       "args": ["--mcp"],
-      "cwd": "/path/to/aio-vector-bot"
+      "cwd": "/path/to/vectiq-py"
     }
   }
 }

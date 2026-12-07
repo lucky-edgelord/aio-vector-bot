@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI agents (Claude, Codex, Cursor and others) that install, run, configure or change **Vectiq**, the all-in-one bot for [Vector](https://vectorapp.io) communities. People should read the [README](README.md) and the [docs](https://lucky-edgelord.github.io/aio-vector-bot/).
+Instructions for AI agents (Claude, Codex, Cursor and others) that install, run, configure or change **Vectiq**, the all-in-one bot for [Vector](https://vectorapp.io) communities. People should read the [README](README.md) and the [docs](https://lucky-edgelord.github.io/vectiq-py/).
 
 ## Ground rules
 
@@ -14,22 +14,22 @@ One line, the same way Ollama installs. It gets git if needed, puts Vectiq in `~
 
 | System | Command |
 |---|---|
-| macOS, Linux | `curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.sh \| sh` |
-| Windows (PowerShell) | `irm https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.ps1 \| iex` |
+| macOS, Linux | `curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.sh \| sh` |
+| Windows (PowerShell) | `irm https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.ps1 \| iex` |
 | Docker | see [docs/docker.md](docs/docker.md) |
 
 An agent has no terminal to answer questions on, so run it without prompts:
 
 ```sh
 # macOS / Linux. Leave VECTOR_NSEC unset to create a new bot account.
-curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.sh \
+curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.sh \
   | VECTIQ_INVITE_URLS="https://vectorapp.io/invite/..." sh -s -- --yes
 ```
 
 ```powershell
 # Windows
 $env:VECTIQ_YES = "1"; $env:VECTIQ_INVITE_URLS = "https://vectorapp.io/invite/..."
-irm https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.ps1 | iex
 ```
 
 Add `--no-service` (`$env:VECTIQ_NO_SERVICE = "1"` on Windows) to install without starting it at login. The first install compiles the Vector SDK from Rust and takes several minutes; don't cut it short. Running the same line again updates Vectiq and keeps the config and data.
@@ -68,14 +68,14 @@ Make a restore point before big changes: `vectiq --backup "before X"`, list with
 
 Every feature is a module that switches on and off live (`!module on media`, the dashboard, or `modules.<name>` in `config.yaml`).
 
-- **From the marketplace** ([lucky-edgelord/aio-marketplace](https://github.com/lucky-edgelord/aio-marketplace)): dashboard **Marketplace → Browse**, or `!module get <id>` in chat, or the MCP tool `add_module_from_marketplace`.
+- **From the marketplace** ([lucky-edgelord/vectiq-marketplace](https://github.com/lucky-edgelord/vectiq-marketplace)): dashboard **Marketplace → Browse**, or `!module get <id>` in chat, or the MCP tool `add_module_from_marketplace`.
 - **Write one** as a single JSON file: read the format with the MCP tool `module_format_guide` (or [docs/json-modules.md](docs/json-modules.md)), check it with `vectiq --check-module FILE` or `check_module_json`, then add it with `vectiq --import-module FILE` or `add_module_json`. Modules without `code` can only reply, react and post on timers, so they are safe to add.
 - **Modules with code** run Python with the bot's access. They need `marketplace.allow_code: true` and they install switched off. Read the code and ask the owner first.
 
 ## Changing the code
 
 ```sh
-git clone https://github.com/lucky-edgelord/aio-vector-bot && cd aio-vector-bot
+git clone https://github.com/lucky-edgelord/vectiq-py && cd vectiq-py
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q && .venv/bin/ruff check .
 ```

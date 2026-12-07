@@ -1,6 +1,6 @@
 # One-line install of Vectiq on Windows 10/11, in PowerShell:
 #
-#   irm https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.ps1 | iex
+#   irm https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.ps1 | iex
 #
 # It gets Git if it's missing (winget), puts Vectiq in %USERPROFILE%\vectiq (or $env:VECTIQ_DIR), and runs its
 # installer, which asks for the bot's key and sets everything up. Options, as environment variables:
@@ -11,7 +11,7 @@
 # Run it again to update: it pulls the latest Vectiq and re-runs the installer, keeping your config and data.
 & {
     $ErrorActionPreference = "Stop"
-    $repo = if ($env:VECTIQ_REPO) { $env:VECTIQ_REPO } else { "https://github.com/lucky-edgelord/aio-vector-bot" }
+    $repo = if ($env:VECTIQ_REPO) { $env:VECTIQ_REPO } else { "https://github.com/lucky-edgelord/vectiq-py" }
     $dir = if ($env:VECTIQ_DIR) { $env:VECTIQ_DIR } else { Join-Path $env:USERPROFILE "vectiq" }
     function Say($m) { Write-Host "`n==> $m" -ForegroundColor Green }
     function Die($m) { Write-Host "xx $m" -ForegroundColor Red; throw $m }

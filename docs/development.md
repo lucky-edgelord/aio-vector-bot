@@ -5,13 +5,13 @@ order: 4
 summary: Set up a development copy, understand how the code is laid out and add a command, a game or a setting.
 ---
 
-Vectiq is a Python package in `src/vectiq/`. This page is for people who want to change it. For ground rules and pull requests, read [CONTRIBUTING](https://github.com/lucky-edgelord/aio-vector-bot/blob/main/CONTRIBUTING.md).
+Vectiq is a Python package in `src/vectiq/`. This page is for people who want to change it. For ground rules and pull requests, read [CONTRIBUTING](https://github.com/lucky-edgelord/vectiq-py/blob/main/CONTRIBUTING.md).
 
 ## Set up
 
 ```sh
-git clone https://github.com/lucky-edgelord/aio-vector-bot
-cd aio-vector-bot
+git clone https://github.com/lucky-edgelord/vectiq-py
+cd vectiq-py
 python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest -q && .venv/bin/ruff check .
 ```

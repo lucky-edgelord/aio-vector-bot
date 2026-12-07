@@ -32,8 +32,8 @@ import docsgen  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS, TPL, OUT = ROOT / "docs", ROOT / "tools" / "site", ROOT / "site"
-REPO = "https://github.com/lucky-edgelord/aio-vector-bot"
-SITE_URL = "https://lucky-edgelord.github.io/aio-vector-bot/"
+REPO = "https://github.com/lucky-edgelord/vectiq-py"
+SITE_URL = "https://lucky-edgelord.github.io/vectiq-py/"
 
 GROUPS = ["Start here", "Community", "Events and play", "Connect", "Reference", "Project"]
 
@@ -271,7 +271,7 @@ def check_links() -> list[str]:
             if re.match(r"^(https?:|mailto:|data:|javascript:)", target):
                 continue
             if f.name == "404.html":
-                target = target.removeprefix("/aio-vector-bot/")   # the 404 page uses absolute project paths
+                target = target.removeprefix("/vectiq-py/")   # the 404 page uses absolute project paths
             path, _, frag = target.partition("#")
             name = path or f.name
             if path and not (OUT / path).exists():

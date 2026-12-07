@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-line install of Vectiq on macOS and Linux:
 #
-#   curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.sh | sh
 #
 # It gets git if it's missing, puts Vectiq in ~/vectiq (or $VECTIQ_DIR), and runs its installer, which asks for the
 # bot's key and sets everything up. Options for the installer go after "sh -s --":
@@ -12,7 +12,7 @@
 # Run it again to update: it pulls the latest Vectiq and re-runs the installer, keeping your config and data.
 set -eu
 
-REPO="${VECTIQ_REPO:-https://github.com/lucky-edgelord/aio-vector-bot}"
+REPO="${VECTIQ_REPO:-https://github.com/lucky-edgelord/vectiq-py}"
 DIR="${VECTIQ_DIR:-$HOME/vectiq}"
 
 say() { printf '\n\033[1;32m==>\033[0m %s\n' "$*"; }
@@ -33,7 +33,7 @@ need_git() {
       elif command -v zypper >/dev/null 2>&1; then sudo_ zypper -q install -y git bash curl
       elif command -v apk >/dev/null 2>&1; then sudo_ apk add -q git bash curl
       else die "install git with your package manager, then run this again"; fi ;;
-    *) die "this is for macOS and Linux; on Windows run in PowerShell: irm https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.ps1 | iex" ;;
+    *) die "this is for macOS and Linux; on Windows run in PowerShell: irm https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.ps1 | iex" ;;
   esac
 }
 

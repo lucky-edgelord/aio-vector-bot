@@ -35,7 +35,7 @@ class Updates(commands.Cog, name="Updates"):
     async def refresh(self, force: bool = False) -> updates.UpdateInfo:
         every = float(self.v("every_hours", 12) or 12) * 3600
         if force or self.info is None or time.time() - self.info.checked_at >= every:
-            self.info = await updates.check(self.v("repo", "lucky-edgelord/aio-vector-bot"))
+            self.info = await updates.check(self.v("repo", "lucky-edgelord/vectiq-py"))
         return self.info
 
     @tasks.loop(minutes=30)

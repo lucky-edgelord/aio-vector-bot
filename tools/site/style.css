@@ -2,7 +2,7 @@
 @font-face { font-family: "Inter"; src: url("fonts/Inter-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("fonts/Inter-SemiBold.otf") format("opentype"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("fonts/Inter-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Inter"; src: url("/aio-vector-bot/fonts/Inter-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/vectiq-py/fonts/Inter-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
 
 :root {
   --ink: #0b0b0c; --panel: #131315; --raise: #19191c; --line: #26262a; --line-2: #34343a;
