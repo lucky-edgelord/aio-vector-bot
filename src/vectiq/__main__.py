@@ -62,7 +62,7 @@ def update_cli(args) -> int:
     """--check-update and --update: the update check and the updater without the bot running."""
     from . import updates
 
-    repo = "lucky-edgelord/aio-vector-bot"
+    repo = "lucky-edgelord/vectiq-py"
     try:
         cfg = Config.load(args.config)
         repo = cfg.get("updates.repo", repo)

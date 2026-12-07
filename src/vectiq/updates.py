@@ -83,7 +83,7 @@ async def _latest_release(repo: str) -> tuple[str, str]:
         return str(tags[0]["name"]).lstrip("v"), f"https://github.com/{repo}/releases"
 
 
-async def check(repo: str = "lucky-edgelord/aio-vector-bot", root: Path = ROOT, kind: str | None = None) -> UpdateInfo:
+async def check(repo: str = "lucky-edgelord/vectiq-py", root: Path = ROOT, kind: str | None = None) -> UpdateInfo:
     kind = kind or install_kind(root)
     info = UpdateInfo(kind=kind, checked_at=time.time(), url=f"https://github.com/{repo}")
     try:

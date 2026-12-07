@@ -19,7 +19,7 @@ all = ["vectiq[webhooks,dashboard,media,nudenet,mcp]"]
 dev = ["pytest", "pytest-asyncio", "pytest-timeout", "ruff", "fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "yt-dlp>=2024.1", "fastmcp>=4.2"]
 
 [project.urls]
-Source = "https://github.com/lucky-edgelord/aio-vector-bot"
+Source = "https://github.com/lucky-edgelord/vectiq-py"
 
 [project.scripts]
 vectiq = "vectiq.__main__:main"

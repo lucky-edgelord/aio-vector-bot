@@ -26,7 +26,7 @@ tail -f data/vectiq.log                                # watch the log
 `uninstall.sh` keeps your `data/` folder and `.env`. Delete the whole folder to remove everything.
 
 !!! note "Not yet tested on a real Mac"
-    The macOS installer and launchd agent have been written carefully but have not yet been run on a physical Mac. If something is off, please [open an issue](https://github.com/lucky-edgelord/aio-vector-bot/issues).
+    The macOS installer and launchd agent have been written carefully but have not yet been run on a physical Mac. If something is off, please [open an issue](https://github.com/lucky-edgelord/vectiq-py/issues).
 
 ## Linux
 
@@ -60,8 +60,8 @@ Wants=network-online.target
 
 [Service]
 User=vectiq
-WorkingDirectory=/opt/aio-vector-bot
-ExecStart=/opt/aio-vector-bot/.venv/bin/python -m vectiq
+WorkingDirectory=/opt/vectiq-py
+ExecStart=/opt/vectiq-py/.venv/bin/python -m vectiq
 Restart=always
 RestartSec=15
 

@@ -28,7 +28,7 @@ class MarketError(RuntimeError):
 
 
 def http_get(url: str, limit: int) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "Vectiq (+https://github.com/lucky-edgelord/aio-vector-bot)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Vectiq (+https://github.com/lucky-edgelord/vectiq-py)"})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:  # noqa: S310 - the address is always RAW/... (see Marketplace)
             data = r.read(limit + 1)

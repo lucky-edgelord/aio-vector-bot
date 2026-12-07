@@ -25,13 +25,13 @@ Copy one line into a terminal. The same line installs and, run again later, upda
 macOS and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.sh | sh
+curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.sh | sh
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.ps1 | iex
 ```
 
 What it does:
@@ -43,7 +43,7 @@ What it does:
 
 The first install compiles the Vector SDK and takes several minutes. Running the line again pulls the newest Vectiq and keeps your settings and data.
 
-Options: on macOS and Linux they go after `sh -s --`, as in `... | sh -s -- --no-service` (install, but don't start at login; run `~/vectiq/run.sh` yourself) or `--yes` (no questions; reads `VECTOR_NSEC` and `VECTIQ_INVITE_URLS` from the environment). On Windows set `$env:VECTIQ_NO_SERVICE = "1"` or `$env:VECTIQ_YES = "1"` before the line. If an AI agent is installing it for you, point it at [AGENTS.md](https://github.com/lucky-edgelord/aio-vector-bot/blob/main/AGENTS.md).
+Options: on macOS and Linux they go after `sh -s --`, as in `... | sh -s -- --no-service` (install, but don't start at login; run `~/vectiq/run.sh` yourself) or `--yes` (no questions; reads `VECTOR_NSEC` and `VECTIQ_INVITE_URLS` from the environment). On Windows set `$env:VECTIQ_NO_SERVICE = "1"` or `$env:VECTIQ_YES = "1"` before the line. If an AI agent is installing it for you, point it at [AGENTS.md](https://github.com/lucky-edgelord/vectiq-py/blob/main/AGENTS.md).
 
 To remove it: `~/vectiq/uninstall.sh` (`~\vectiq\uninstall.ps1` on Windows).
 

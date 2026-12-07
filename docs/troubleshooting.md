@@ -63,4 +63,4 @@ The code is sent as a DM from the bot. If the dashboard says it sent one and not
 
 ## Still stuck?
 
-Open an [issue](https://github.com/lucky-edgelord/aio-vector-bot/issues) with the log lines around the problem. Leave out any key, nsec or sign-in code.
+Open an [issue](https://github.com/lucky-edgelord/vectiq-py/issues) with the log lines around the problem. Leave out any key, nsec or sign-in code.

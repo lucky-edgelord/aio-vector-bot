@@ -44,7 +44,7 @@ updates:
   notify: true         # DM the owners once per new version
   auto_install: false  # install new versions by itself
   restart: true        # restart by itself after updating
-  repo: lucky-edgelord/aio-vector-bot
+  repo: lucky-edgelord/vectiq-py
 ```
 
 Turn `check` off and nothing contacts GitHub on its own. You can still check by hand.

@@ -10,7 +10,7 @@ The Docker image runs the same bot as the Mac install. Your settings live in `do
 ## Start it
 
 ```sh
-git clone https://github.com/lucky-edgelord/aio-vector-bot && cd aio-vector-bot
+git clone https://github.com/lucky-edgelord/vectiq-py && cd vectiq-py
 echo 'VECTOR_NSEC=nsec1...' > .env          # the bot's key; add VECTIQ_INVITE_URLS=... to join communities
 docker compose up -d
 docker compose logs -f

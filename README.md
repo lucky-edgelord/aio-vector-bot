@@ -1,9 +1,9 @@
 # AIO Vector Bot (Vectiq)
 
-[![CI](https://github.com/lucky-edgelord/aio-vector-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/lucky-edgelord/aio-vector-bot/actions/workflows/ci.yml)
-[![Docs](https://github.com/lucky-edgelord/aio-vector-bot/actions/workflows/pages.yml/badge.svg)](https://lucky-edgelord.github.io/aio-vector-bot/)
+[![CI](https://github.com/lucky-edgelord/vectiq-py/actions/workflows/ci.yml/badge.svg)](https://github.com/lucky-edgelord/vectiq-py/actions/workflows/ci.yml)
+[![Docs](https://github.com/lucky-edgelord/vectiq-py/actions/workflows/pages.yml/badge.svg)](https://lucky-edgelord.github.io/vectiq-py/)
 
-**Documentation: https://lucky-edgelord.github.io/aio-vector-bot/**
+**Documentation: https://lucky-edgelord.github.io/vectiq-py/**
 
 An all-in-one community bot for any Vector community. Clone it, give it its own key, edit `config.yaml`, run it. The package and command are called `vectiq`.
 
@@ -11,9 +11,9 @@ A community-management bot for [Vector](https://vectorapp.io), in the spirit of 
 
 Moderation, automod by **[Sentire](https://github.com/VectorPrivacy/Sentire)** (run your own, or invite the official one), **link safety** (oisd.nl blocklists), an **image guard** (picture blocklist plus optional nudity detection), leveling with image rank cards, an economy and shop, tickets, **CAPTCHA verification**, onboarding, reaction roles, giveaways, an event calendar, **YouTube / Twitch / RSS alerts**, **music and video in voice channels** (Bot TV, and an optional MilkDrop-style visualizer), welcome messages, analytics, **WebXDC mini games** refereed by the bot, **webhooks you declare in YAML**, a **web dashboard** (including creating channels, categories, roles and permissions), an **MCP server** so Claude or other AI assistants can manage your communities, a **setup wizard** (dashboard and terminal), settings **import and export**, and **restore points** you can roll back to.
 
-**Everything is a module, and modules are pluggable.** Switch any feature on or off while the bot runs (`!module on media`, the dashboard or the wizard); only what's on is loaded. Add your own, or replace a built-in one (an AI automod instead of Sentire, say), by dropping a plugin into `modules/` or `pip install`ing it; swap and reload them live. See [Modules](https://lucky-edgelord.github.io/aio-vector-bot/modules.html) and [Writing modules](https://lucky-edgelord.github.io/aio-vector-bot/writing-modules.html); [`examples/vectiq-ai-automod`](examples/vectiq-ai-automod) is a complete plugin.
+**Everything is a module, and modules are pluggable.** Switch any feature on or off while the bot runs (`!module on media`, the dashboard or the wizard); only what's on is loaded. Add your own, or replace a built-in one (an AI automod instead of Sentire, say), by dropping a plugin into `modules/` or `pip install`ing it; swap and reload them live. See [Modules](https://lucky-edgelord.github.io/vectiq-py/modules.html) and [Writing modules](https://lucky-edgelord.github.io/vectiq-py/writing-modules.html); [`examples/vectiq-ai-automod`](examples/vectiq-ai-automod) is a complete plugin.
 
-**A module can be one JSON file.** Commands, autoresponders and timers (and optionally Python) in a single `.module.json`: write one or ask an AI to, add it on the dashboard's **Marketplace** page, export yours to share, or get one from the [marketplace](https://lucky-edgelord.github.io/aio-marketplace/) with `!module get <id>`. Modules without code can only talk, react and post; modules with code stay off until you allow them. See [JSON modules](https://lucky-edgelord.github.io/aio-vector-bot/json-modules.html) and [Marketplace](https://lucky-edgelord.github.io/aio-vector-bot/marketplace.html). The idea comes from how [Lilith Learning Lab](https://github.com/lucky-edgelord/Lilith-Learning-Lab) shares courses.
+**A module can be one JSON file.** Commands, autoresponders and timers (and optionally Python) in a single `.module.json`: write one or ask an AI to, add it on the dashboard's **Marketplace** page, export yours to share, or get one from the [marketplace](https://lucky-edgelord.github.io/vectiq-marketplace/) with `!module get <id>`. Modules without code can only talk, react and post; modules with code stay off until you allow them. See [JSON modules](https://lucky-edgelord.github.io/vectiq-py/json-modules.html) and [Marketplace](https://lucky-edgelord.github.io/vectiq-py/marketplace.html). The idea comes from how [Lilith Learning Lab](https://github.com/lucky-edgelord/Lilith-Learning-Lab) shares courses.
 
 ![The web dashboard's overview page: member, message and moderation stats, a 30-day activity chart and the busiest channels](docs/images/dashboard-overview.png)
 
@@ -45,18 +45,18 @@ One line installs everything (Python, Rust, ffmpeg, the bot) and starts the bot 
 **macOS and Linux**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.sh | sh
+curl -fsSL https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.sh | sh
 ```
 
 **Windows** (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/lucky-edgelord/aio-vector-bot/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/lucky-edgelord/vectiq-py/main/get.ps1 | iex
 ```
 
 It asks for the bot's key (leave it blank to create a new account) and any community invite links. Then, in your Vector community, give the bot's account a role with Manage Roles, Manage Channels, Manage Messages, Moderate Members, Kick and Ban. Without them Vectiq still runs and tells you which permission is missing. Type `!help` anywhere.
 
-Vectiq goes in `~/vectiq` (set `VECTIQ_DIR` first for another folder). The first install compiles the Vector SDK and takes several minutes. Asking an AI agent to install it for you? Point it at [AGENTS.md](AGENTS.md). More in [Getting started](https://lucky-edgelord.github.io/aio-vector-bot/getting-started.html).
+Vectiq goes in `~/vectiq` (set `VECTIQ_DIR` first for another folder). The first install compiles the Vector SDK and takes several minutes. Asking an AI agent to install it for you? Point it at [AGENTS.md](AGENTS.md). More in [Getting started](https://lucky-edgelord.github.io/vectiq-py/getting-started.html).
 
 Use a **separate Vector account for the bot**, never your personal key.
 
@@ -123,7 +123,7 @@ Before it starts, a general reminder (no pings, with the picture) goes in the ch
 
 ### Verification
 
-A question, a ✅ reaction, or a **CAPTCHA web page** reached by a personal one-time link. Optional: hide messages until people verify, one verification per device (hashed IP, cookie and browser marks), a minimum age with an adults-only role, a lobby that invites verified members to the real community, and softbans that kick on sight and escalate to a ban. See [Verification](https://lucky-edgelord.github.io/aio-vector-bot/verification.html).
+A question, a ✅ reaction, or a **CAPTCHA web page** reached by a personal one-time link. Optional: hide messages until people verify, one verification per device (hashed IP, cookie and browser marks), a minimum age with an adults-only role, a lobby that invites verified members to the real community, and softbans that kick on sight and escalate to a ban. See [Verification](https://lucky-edgelord.github.io/vectiq-py/verification.html).
 
 ### Restore points and settings files
 

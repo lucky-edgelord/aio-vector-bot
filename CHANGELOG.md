@@ -18,7 +18,7 @@
   optional Python). A forgiving checker (broken parts are skipped with a note), a template and a prompt for asking an
   AI to write one. Added modules live in `data/json-modules/`, appear with every other module, switch on and off live,
   and have their settings on the dashboard. Code is only accepted with `marketplace.allow_code` and starts off.
-- Marketplace: a new dashboard page to browse a GitHub marketplace (default lucky-edgelord/aio-marketplace), add,
+- Marketplace: a new dashboard page to browse a GitHub marketplace (default lucky-edgelord/vectiq-marketplace), add,
   update, export and remove modules, and add a module from a file or pasted JSON, checked as you type. Files are read
   from raw.githubusercontent.com only and checked against the catalog's SHA-256. Chat: `!module market|get|remove`.
   CLI: `vectiq --check-module|--import-module|--export-module`. MCP: tools to write, check, add and remove modules.
@@ -69,7 +69,7 @@
   Mini games moved from `!play <game>` to `!game <name>` (it also guesses typos), so `!play` is music only.
 - Docker image: ffmpeg included and an `EXTRAS` build argument.
 - Installers for every system: `install.sh` now also supports Linux (apt, dnf, pacman, zypper, apk; systemd user service), `install.ps1` for Windows (winget, scheduled task), with matching `uninstall` and `run.ps1` scripts.
-- pip install: `pipx install "vectiq[dashboard,webhooks] @ git+https://github.com/lucky-edgelord/aio-vector-bot"`, `vectiq --init` (writes config.yaml and .env), `vectiq --version`, the example files bundled in the package, and `--setup` creating a missing config.yaml.
+- pip install: `pipx install "vectiq[dashboard,webhooks] @ git+https://github.com/lucky-edgelord/vectiq-py"`, `vectiq --init` (writes config.yaml and .env), `vectiq --version`, the example files bundled in the package, and `--setup` creating a missing config.yaml.
 - Docker: a `Dockerfile` and `docker-compose.yml` (settings in `docker-config/`, data in `docker-data/`), a CI image build, `VECTIQ_DASHBOARD_HOST`, and a Docker guide.
 - Verification, with ideas from GateBot (henk.tech, MIT): a `captcha` mode with a personal one-time link and a
   CAPTCHA page (Turnstile, hCaptcha or reCAPTCHA); lasting verification records with the role restored on rejoin
